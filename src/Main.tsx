@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { AbsoluteFill, Audio, continueRender, delayRender, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Cue, SCENE_COMPONENTS } from "./scenes";
+import { OilboxLogo } from "./logo";
 import { SCENES, SUB_GROUPS, TOTAL_FRAMES } from "./timeline";
-import { Emoji, FONT, INK, Pill, RED, RED_DARK, WHITE, YELLOW } from "./ui";
+import { FONT, INK, RED, RED_DARK, WHITE, YELLOW } from "./ui";
 
 /* ---------------- fonts (Montserrat 900, Cyrillic + Cyrillic-ext covers all Kazakh letters) ---------------- */
-const FACES: [string, string][] = [
-  ["montserrat-cyrillic-ext-900-normal.woff2", "U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F"],
-  ["montserrat-cyrillic-900-normal.woff2", "U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"],
-  ["montserrat-latin-900-normal.woff2", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"],
+const RANGES: [string, string][] = [
+  ["cyrillic-ext", "U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F"],
+  ["cyrillic", "U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"],
+  ["latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"],
 ];
+const FACES: [string, string, string][] = ["900", "700"].flatMap((w) => RANGES.map(([sub, r]) => [`montserrat-${sub}-${w}-normal.woff2`, r, w] as [string, string, string]));
 const useFonts = () => {
   const [handle] = useState(() => delayRender("fonts"));
   useEffect(() => {
     Promise.all(
-      FACES.map(([file, range]) => {
-        const f = new FontFace("Montserrat", `url(${staticFile(`fonts/${file}`)}) format('woff2')`, { weight: "900", unicodeRange: range });
+      FACES.map(([file, range, weight]) => {
+        const f = new FontFace("Montserrat", `url(${staticFile(`fonts/${file}`)}) format('woff2')`, { weight, unicodeRange: range });
         document.fonts.add(f);
         return f.load();
       }),
@@ -70,15 +72,16 @@ const Flash: React.FC = () => {
 /* ---------------- persistent top tag + progress ---------------- */
 const TopBar: React.FC = () => {
   const frame = useCurrentFrame();
-  const show = SCENES[1].from;
+  const show = 6;
   const hide = SCENES[5].from;
-  const p = interpolate(frame, [show - 4, show + 4, hide - 4, hide], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const p = interpolate(frame, [show, show + 8, hide - 4, hide], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const s = spring({ frame: frame - show, fps: 30, config: { damping: 10, stiffness: 220 } });
   return (
     <>
-      <div style={{ position: "absolute", left: 540, top: 225, transform: `translate(-50%,-50%) scale(${p})`, opacity: p }}>
-        <Pill bg={INK} color={WHITE} size={34}>
-          <Emoji e="🛢️" size={36} /> МАЙ АУЫСТЫРУ
-        </Pill>
+      <div style={{ position: "absolute", left: 540, top: 225, transform: `translate(-50%,-50%) scale(${s * (0.6 + 0.4 * p)})`, opacity: p }}>
+        <div style={{ background: INK, borderRadius: 26, padding: "12px 30px 12px 14px", boxShadow: "0 8px 0 rgba(0,0,0,0.3)", border: `3px solid ${YELLOW}` }}>
+          <OilboxLogo height={74} tagline={false} />
+        </div>
       </div>
       <div style={{ position: "absolute", left: 140, top: 1680, width: 800, height: 10, borderRadius: 5, background: "rgba(0,0,0,0.25)" }}>
         <div style={{ width: `${(frame / TOTAL_FRAMES) * 100}%`, height: "100%", borderRadius: 5, background: YELLOW }} />

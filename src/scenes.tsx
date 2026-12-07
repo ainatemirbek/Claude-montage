@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { CalendarIcon, CarIcon, ManualIcon, OilCanIcon, OilDrop } from "./icons";
 import { SceneKey, wf } from "./timeline";
+import { OilboxIcon, OilboxLogo } from "./logo";
 import { Burst, Emoji, FONT, fmt, Guide, INK, Pill, Pop, RED, RED_DARK, Stamp, Title, useCount, useFloat, WHITE, YELLOW } from "./ui";
 
 export type Cue = { f: number; s: "pop" | "click" | "stamp" | "whoosh" | "ding" | "hit"; v?: number };
@@ -279,7 +280,9 @@ const Receipt: React.FC = () => {
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.06), transparent 12%, transparent 85%, rgba(0,0,0,0.05))" }} />
         <div style={{ position: "relative", padding: "44px 56px 0" }}>
           <div style={{ textAlign: "center", fontFamily: FONT, fontWeight: 900, color: INK }}>
-            <div style={{ fontSize: 30, letterSpacing: 6, color: "#8a7f6c" }}>★ АВТОСЕРВИС ★</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, fontSize: 40, color: INK }}>
+              <OilboxIcon size={52} /> Oilbox
+            </div>
             <div style={{ fontSize: 56, marginTop: 8 }}>МАЙ АУЫСТЫРУ</div>
             <div style={{ fontSize: 30, letterSpacing: 4, color: RED, marginTop: 6 }}>ЖҰМЫС ТІЗІМІ</div>
           </div>
@@ -460,14 +463,10 @@ export const CtaScene: React.FC = () => {
   const tap2 = wf("cta", 5) + 2;
   return (
     <AbsoluteFill>
-      <Pop delay={0} x={540} y={455 + fl}>
-        <OilDrop size={190} />
-      </Pop>
-      <Pop delay={4} x={215} y={440} rotate={-14}>
-        <Emoji e="🛢️" size={120} />
-      </Pop>
-      <Pop delay={6} x={865} y={440} rotate={14}>
-        <Emoji e="🔧" size={120} />
+      <Pop delay={0} x={540} y={430 + fl * 0.5} from={0.3} stiffness={230}>
+        <div style={{ background: INK, borderRadius: 40, padding: "30px 40px 34px", border: `5px solid ${YELLOW}`, boxShadow: `0 16px 0 ${RED_DARK}, 0 0 60px rgba(255,214,10,0.35)` }}>
+          <OilboxLogo height={170} />
+        </div>
       </Pop>
       <Pop delay={2} x={540} y={680} from={1.7} stiffness={280}>
         <Title size={96}>
