@@ -17,7 +17,7 @@ SEGMENTS = [
 OUT = sys.argv[1]
 
 async def gen(key, text):
-    c = edge_tts.Communicate(text, VOICE, rate="+12%", pitch="+0Hz", boundary="WordBoundary")
+    c = edge_tts.Communicate(text, VOICE, rate="+6%", pitch="-4Hz", boundary="WordBoundary")
     words, audio = [], bytearray()
     async for ch in c.stream():
         if ch["type"] == "audio":
@@ -26,7 +26,13 @@ async def gen(key, text):
             words.append({"w": ch["text"], "s": ch["offset"] / 1e7, "e": (ch["offset"] + ch["duration"]) / 1e7})
     mp3 = f"{OUT}/{key}.mp3"
     open(mp3, "wb").write(audio)
-    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp3]))
+    # Broadcast-style voice chain: rumble cut, de-mud, presence boost, compression, loudness normalisation.
+    wav = f"{OUT}/{key}.wav"
+    chain = ("highpass=f=85,equalizer=f=250:t=q:w=1.2:g=-2.5,equalizer=f=2800:t=q:w=1.4:g=4,"
+             "equalizer=f=6000:t=q:w=1.5:g=2,acompressor=threshold=-22dB:ratio=4:attack=4:release=90:makeup=5,"
+             "loudnorm=I=-13:TP=-1.2:LRA=6,aresample=48000")
+    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-af", chain, "-ac", "2", wav])
+    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wav]))
     return {"key": key, "text": text, "duration": dur, "words": words}
 
 async def main():

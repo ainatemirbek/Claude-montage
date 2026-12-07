@@ -78,10 +78,8 @@ const TopBar: React.FC = () => {
   const s = spring({ frame: frame - show, fps: 30, config: { damping: 10, stiffness: 220 } });
   return (
     <>
-      <div style={{ position: "absolute", left: 540, top: 225, transform: `translate(-50%,-50%) scale(${s * (0.6 + 0.4 * p)})`, opacity: p }}>
-        <div style={{ background: INK, borderRadius: 26, padding: "12px 30px 12px 14px", boxShadow: "0 8px 0 rgba(0,0,0,0.3)", border: `3px solid ${YELLOW}` }}>
-          <OilboxLogo height={74} tagline={false} />
-        </div>
+      <div style={{ position: "absolute", left: 540, top: 165, transform: `translate(-50%,-50%) scale(${s * (0.6 + 0.4 * p)})`, opacity: p, filter: "drop-shadow(0 6px 0 rgba(90,0,8,0.55)) drop-shadow(0 0 18px rgba(0,0,0,0.25))" }}>
+        <OilboxLogo height={84} tagline={false} />
       </div>
       <div style={{ position: "absolute", left: 140, top: 1680, width: 800, height: 10, borderRadius: 5, background: "rgba(0,0,0,0.25)" }}>
         <div style={{ width: `${(frame / TOTAL_FRAMES) * 100}%`, height: "100%", borderRadius: 5, background: YELLOW }} />
@@ -146,7 +144,18 @@ const useShake = (impacts: number[]) => {
 };
 
 const SFX_FILES: Record<Cue["s"], string> = { pop: "pop", click: "click", stamp: "stamp", whoosh: "whoosh", ding: "ding", hit: "hit" };
-const SFX_VOL: Record<Cue["s"], number> = { pop: 0.45, click: 0.5, stamp: 0.75, whoosh: 0.4, ding: 0.4, hit: 0.8 };
+const SFX_VOL: Record<Cue["s"], number> = { pop: 0.32, click: 0.38, stamp: 0.55, whoosh: 0.28, ding: 0.3, hit: 0.7 };
+
+/* music ducks under the narrator so every word stays clear */
+const SPEECH = SCENES.map((s) => [s.from + s.words[0].s * 30 - 4, s.from + s.words[s.words.length - 1].e * 30 + 4]);
+const musicVolume = (f: number) => {
+  const speaking = SPEECH.some(([a, b]) => f >= a && f <= b);
+  const dist = Math.min(...SPEECH.map(([a, b]) => (f < a ? a - f : f > b ? f - b : 0)));
+  const base = speaking ? 0.09 : 0.09 + Math.min(1, dist / 6) * 0.09;
+  const fadeIn = Math.min(1, f / 8);
+  const fadeOut = Math.min(1, (TOTAL_FRAMES - f) / 30);
+  return base * fadeIn * fadeOut;
+};
 
 export const Main: React.FC = () => {
   useFonts();
@@ -178,10 +187,10 @@ export const Main: React.FC = () => {
       <Subtitles />
 
       {/* audio */}
-      <Audio src={staticFile("audio/music.wav")} volume={(f) => interpolate(f, [0, 8, TOTAL_FRAMES - 30, TOTAL_FRAMES], [0, 0.2, 0.2, 0], { extrapolateRight: "clamp" })} />
+      <Audio src={staticFile("audio/music.wav")} volume={musicVolume} />
       {SCENES.map((s) => (
         <Sequence key={`v-${s.key}`} from={s.from} durationInFrames={Math.ceil(s.duration * 30) + 2}>
-          <Audio src={staticFile(`audio/${s.key}.mp3`)} volume={1} />
+          <Audio src={staticFile(`audio/${s.key}.wav`)} volume={1.15} />
         </Sequence>
       ))}
       {cues.map((c, i) => (
