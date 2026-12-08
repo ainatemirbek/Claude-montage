@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""Сборка эмоционального ролика «Две полоски» из клипов Seedance.
+
+Запуск:  python3 montage/build.py <рабочая_папка> <шрифт.ttf>
+Результат: montage/dve_poloski.mp4
+"""
+import os, subprocess, sys, json
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORK = sys.argv[1]
+FONT = sys.argv[2]
+os.makedirs(WORK, exist_ok=True)
+W, H, FPS, SR = 1080, 1920, 30, 48000
+
+C1 = "Aliya Reaches for the Pregnancy Test.mp4"
+C2 = "Aliya’s One-Line Pregnancy Test Result.mp4"
+C3 = "Aliya’s Positive Test and Tearful Smile.mp4"
+C4 = "Aliya’s Pregnancy Test Moment.mp4"
+C5 = "Aliya’s Silent Heartbreak.mp4"
+BATH = "Винтажная бирюзовая ванная с зеркалом.png"
+
+# grade: "cold" — грусть/ожидание, "warm" — счастье
+# (тип, источник, in, out, скорость, грейд, переход в СЛЕДУЮЩИЙ: (тип, длительность))
+SHOTS = [
+    ("still", BATH, 0, 4.5, 1, "cold", ("fade", 1.0)),
+    ("clip", C1, 0.2, 3.5, 1.0, "cold", ("fade", 0.6)),
+    ("clip", C1, 5.4, 8.0, 0.75, "cold", ("fade", 0.5)),
+    ("clip", C1, 10.0, 14.9, 1.0, "cold", ("fade", 0.5)),
+    ("clip", C2, 2.0, 7.4, 1.0, "cold", ("fade", 0.4)),
+    ("clip", C2, 8.0, 14.8, 0.85, "cold", ("fadeblack", 0.8)),
+    ("clip", C5, 0.0, 5.2, 1.0, "cold", ("fade", 0.6)),
+    ("clip", C5, 8.2, 15.0, 1.0, "cold", ("fadeblack", 1.0)),
+    ("black", None, 0, 3.2, 1, None, ("fadeblack", 1.0)),
+    ("clip", C4, 0.0, 4.8, 1.0, "cold", ("fade", 0.5)),
+    ("clip", C4, 5.0, 10.0, 1.0, "cold", ("fade", 0.5)),
+    ("clip", C4, 10.0, 14.9, 0.85, "cold", ("fade", 0.3)),
+    ("clip", C3, 0.0, 3.9, 0.6, "warm", ("fade", 0.6)),
+    ("clip", C3, 4.0, 7.9, 0.8, "warm", ("fade", 0.6)),
+    ("clip", C3, 8.0, 13.0, 1.0, "warm", ("fadeblack", 1.2)),
+    ("end", C3, 12.9, 6.0, 1, "warm", None),
+]
+
+# титры: (номер плана, сдвиг от его начала, длительность, строки)
+TITLES = [
+    (0, 1.0, 4.0, ["Каждый месяц —", "одна и та же надежда"]),
+    (3, 1.2, 3.2, ["Может быть, в этот раз…"]),
+    (5, 2.6, 4.0, ["Одна полоска."]),
+    (7, 1.2, 4.6, ["Она обещала себе", "больше не ждать…"]),
+    (8, 0.6, 2.8, ["Но сердце всё равно ждёт."]),
+    (11, 1.0, 3.4, ["Ещё одна попытка."]),
+    (12, 3.4, 3.0, ["Две полоски."]),
+    (14, 1.0, 3.6, ["Здравствуй, малыш."]),
+    (15, 0.8, 5.0, ["Для каждой, кто ждал.", "И для тех, кто ещё ждёт."]),
+]
+
+GRADE = {
+    "cold": "eq=saturation=0.86:contrast=1.04:brightness=-0.02:gamma=0.97,"
+            "colorbalance=bs=0.04:bm=0.02:rh=-0.02",
+    "warm": "eq=saturation=1.05:contrast=1.03:brightness=0.02,"
+            "colorbalance=rs=0.05:rm=0.04:bm=-0.03:rh=0.03",
+}
+FINISH = "vignette=angle=PI/5,noise=alls=5:allf=t,format=yuv420p"
+
+
+def run(cmd):
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        print(r.stderr[-3000:]); sys.exit(1)
+
+
+def shot_dur(s):
+    kind, src, a, b, sp = s[:5]
+    if kind in ("still", "black", "end"):
+        return b
+    return round((b - a) / sp, 3)
+
+
+durs = [shot_dur(s) for s in SHOTS]
+starts = [0.0]
+for i in range(1, len(SHOTS)):
+    starts.append(starts[-1] + durs[i - 1] - SHOTS[i - 1][6][1])
+TOTAL = starts[-1] + durs[-1]
+print("total", round(TOTAL, 2))
+
+# ---------- 1. планы ----------
+SKIP = os.environ.get("SKIP_VIDEO") == "1"
+seg = []
+for i, s in enumerate(SHOTS):
+    if SKIP:
+        a_p = f"{WORK}/a{i:02d}.wav"
+        seg.append((f"{WORK}/v{i:02d}.mp4", a_p if s[0] == "clip" else None)); continue
+    kind, src, a, b, sp, grade, _ = s
+    out_v = f"{WORK}/v{i:02d}.mp4"
+    out_a = f"{WORK}/a{i:02d}.wav"
+    d = durs[i]
+    enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+    if kind == "clip":
+        vf = f"trim={a}:{b},setpts=PTS-STARTPTS"
+        if sp != 1:
+            vf += f",setpts=PTS/{sp},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+        else:
+            vf += f",fps={FPS}"
+        vf += f",scale={W}:{H}:flags=lanczos,{GRADE[grade]},{FINISH}"
+        run(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", vf, "-an", *enc, "-t", str(d), out_v])
+        af = f"atrim={a}:{b},asetpts=PTS-STARTPTS"
+        if sp != 1:
+            af += f",asetrate=44100*{sp},aresample={SR}"
+        else:
+            af += f",aresample={SR}"
+        run(["ffmpeg", "-y", "-v", "error", "-i", src, "-af", af + f",apad,atrim=0:{d}", "-ac", "2", out_a])
+    elif kind == "still":
+        n = int(d * FPS)
+        vf = (f"scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},"
+              f"zoompan=z='1+0.07*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS},"
+              f"{GRADE[grade]},{FINISH}")
+        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", src, "-vf", vf, *enc, "-frames:v", str(n), out_v])
+        out_a = None
+    elif kind == "black":
+        run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=black:s={W}x{H}:r={FPS}:d={d}",
+             "-vf", "noise=alls=3:allf=t,format=yuv420p", *enc, out_v])
+        out_a = None
+    elif kind == "end":
+        n = int(d * FPS)
+        vf = (f"trim=start={a},setpts=PTS-STARTPTS,select='eq(n,0)',scale={W*2}:{H*2}:flags=lanczos,"
+              f"loop=loop={n}:size=1:start=0,setpts=N/{FPS}/TB,"
+              f"zoompan=z='1.06-0.04*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
+              f"gblur=sigma=14,eq=brightness=-0.16:saturation=0.9,{GRADE[grade]},{FINISH}")
+        run(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", vf, *enc, "-frames:v", str(n), out_v])
+        out_a = None
+    seg.append((out_v, out_a))
+    print("shot", i, d)
+
+# ---------- 2. склейка видео + титры ----------
+inputs = []
+for v, _ in seg:
+    inputs += ["-i", v]
+fc = []
+prev = "[0:v]"
+acc = durs[0]
+for i in range(1, len(seg)):
+    tr, xd = SHOTS[i - 1][6]
+    off = round(acc - xd, 3)
+    lab = f"[x{i}]"
+    fc.append(f"{prev}[{i}:v]xfade=transition={tr}:duration={xd}:offset={off}{lab}")
+    prev = lab
+    acc = acc - xd + durs[i]
+
+esc = lambda t: t.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’").replace("%", "\\%")
+draw = []
+for si, off, dur, lines in TITLES:
+    t0 = starts[si] + off
+    t1 = t0 + dur
+    fi, fo = 0.8, 0.8
+    alpha = (f"if(lt(t,{t0}),0,if(lt(t,{t0+fi}),(t-{t0})/{fi},"
+             f"if(lt(t,{t1-fo}),1,if(lt(t,{t1}),({t1}-t)/{fo},0))))")
+    size = 64
+    base_y = int(H * 0.74) if si not in (8, 15) else int(H * 0.47)
+    for k, line in enumerate(lines):
+        y = base_y + int((k - (len(lines) - 1) / 2) * size * 1.35)
+        draw.append(
+            f"drawtext=fontfile='{FONT}':text='{esc(line)}':fontsize={size}:fontcolor=white:"
+            f"x=(w-text_w)/2:y={y}-text_h/2:shadowcolor=black@0.55:shadowx=0:shadowy=3:"
+            f"alpha='{alpha}':enable='between(t,{t0},{t1})'")
+fc.append(f"{prev}fade=t=in:st=0:d=1.2,fade=t=out:st={TOTAL-1.8}:d=1.8,{','.join(draw)}[vout]")
+if not SKIP:
+  run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]",
+     "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS),
+     f"{WORK}/video.mp4"])
+print("video done")
+
+# ---------- 3. звук ----------
+N = int(TOTAL * SR) + SR
+rng = np.random.default_rng(7)
+
+
+def note_f(name):
+    names = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
+    p, o = name[:-1], int(name[-1])
+    return 440.0 * 2 ** ((names[p] + 12 * (o + 1) - 69) / 12)
+
+
+def piano(f, dur, vel=0.5):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    for k in range(1, 9):
+        fk = f * k * np.sqrt(1 + 0.0004 * k * k)
+        if fk > 12000:
+            break
+        decay = (0.9 + 0.55 * k) * (f / 260) ** 0.35
+        y += (1 / k ** 1.4) * np.exp(-t * decay) * np.sin(2 * np.pi * fk * t + rng.uniform(0, 6))
+    att = np.minimum(1, t / 0.006)
+    rel = np.minimum(1, (dur - t) / 0.25).clip(0, 1)
+    soft = 0.35 + 0.65 * vel
+    return y * att * rel * vel * soft
+
+
+def pad(f, dur, amp=0.05):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = sum(np.sin(2 * np.pi * f * dt * t + rng.uniform(0, 6)) for dt in (0.996, 1.0, 1.004))
+    y += 0.3 * sum(np.sin(2 * np.pi * 2 * f * dt * t) for dt in (0.997, 1.003))
+    env = np.minimum(1, t / 1.5) * np.minimum(1, (dur - t) / 1.5).clip(0, 1)
+    return y * env * amp / 3
+
+
+L = np.zeros(N); R = np.zeros(N)
+
+
+def add(sig, t0, pan=0.0, gain=1.0):
+    i = int(t0 * SR)
+    if i >= N:
+        return
+    sig = sig[: N - i] * gain
+    L[i:i + len(sig)] += sig * (1 - pan) ** 0.5 * 0.9
+    R[i:i + len(sig)] += sig * (1 + pan) ** 0.5 * 0.9
+
+
+def arpeggio(chord, t0, beat, vel, mel=None, pad_amp=0.035):
+    """chord: список нот (бас, затем остальные). 8 восьмых на аккорд."""
+    bass = chord[0]
+    add(piano(note_f(bass), beat * 8 + 1.5, vel * 0.9), t0, -0.2)
+    add(pad(note_f(bass) * 2, beat * 8 + 1.2, pad_amp), t0, 0)
+    pattern = [1, 2, 3, 2, 1, 2, 3, 2]
+    for j, p in enumerate(pattern):
+        nt = chord[min(p, len(chord) - 1)]
+        add(piano(note_f(nt), 2.2, vel * (0.55 if j % 2 else 0.7)), t0 + j * beat, 0.15 * (p - 2))
+    if mel:
+        for (pos, nt, ln) in mel:
+            add(piano(note_f(nt), ln * beat + 1.5, vel * 1.05), t0 + pos * beat, 0.05)
+
+
+# Акт 1-2: грусть (A-moll), темп ~ 66 восьмые = 0.45с
+beat = 0.45
+sad = [
+    (["A2", "E3", "A3", "C4"], [(0, "E5", 3), (4, "C5", 2), (6, "D5", 2)]),
+    (["F2", "C3", "F3", "A3"], [(0, "C5", 4), (4, "A4", 4)]),
+    (["C3", "G3", "C4", "E4"], [(0, "G4", 3), (4, "E5", 2), (6, "D5", 2)]),
+    (["G2", "D3", "G3", "B3"], [(0, "B4", 6), (6, "D5", 2)]),
+]
+act2_end = starts[8] + 0.6
+t = 0.3
+k = 0
+while t + beat * 8 < act2_end:
+    ch, mel = sad[k % 4]
+    vel = 0.42 if k < 4 else 0.5
+    arpeggio(ch, t, beat, vel, mel if k >= 2 else None)
+    t += beat * 8
+    k += 1
+# последний аккорд — тянется в тишину
+add(piano(note_f("A2"), 5, 0.4), t, -0.2)
+add(piano(note_f("E4"), 5, 0.3), t + 0.02, 0.1)
+add(piano(note_f("A4"), 5, 0.3), t + 0.05, 0.2)
+add(pad(note_f("A3"), 5, 0.03), t)
+
+# Акт 3: тишина + сердцебиение + тянущийся низкий пэд
+reveal = starts[12] + 0.15   # две полоски видны с первого кадра плана
+
+
+def thump(f0=55, dur=0.18, amp=0.9):
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    f = f0 * (1 + 1.2 * np.exp(-tt * 40))
+    ph = 2 * np.cumsum(np.pi * f / SR)
+    return np.sin(ph) * np.exp(-tt * 22) * np.minimum(1, tt / 0.004) * amp
+
+
+hb_start = starts[8] + 0.4
+tt = hb_start
+while tt < reveal - 0.15:
+    prog = (tt - hb_start) / (reveal - hb_start)
+    bpm = 58 + 40 * prog ** 1.6
+    g = 0.35 + 0.55 * prog
+    add(thump(52, amp=g), tt)
+    add(thump(48, amp=g * 0.7), tt + 0.26)
+    tt += 60 / bpm
+# тихий напряжённый тон (E), нарастает
+ten_len = reveal - starts[9]
+add(pad(note_f("E3"), ten_len, 0.03), starts[9])
+add(pad(note_f("B3"), ten_len, 0.018), starts[9] + 1.5)
+
+# Акт 4: свет — C-dur, после секунды тишины
+beat2 = 0.42
+happy = [
+    (["F2", "C3", "F3", "A3"], [(0, "A4", 2), (2, "C5", 2), (4, "F5", 4)]),
+    (["G2", "D3", "G3", "B3"], [(0, "G5", 3), (4, "D5", 2), (6, "B4", 2)]),
+    (["A2", "E3", "A3", "C4"], [(0, "C5", 2), (2, "E5", 2), (4, "A5", 4)]),
+    (["C3", "G3", "C4", "E4"], [(0, "G5", 6), (6, "E5", 2)]),
+    (["F2", "C3", "F3", "A3"], [(0, "F5", 4), (4, "A5", 4)]),
+    (["G2", "D3", "G3", "B3"], [(0, "G5", 4), (4, "D5", 4)]),
+]
+t = reveal + 0.9
+# одна высокая нота-«вдох» прямо в момент открытия
+add(piano(note_f("E6"), 4, 0.35), reveal + 0.15, 0.3)
+k = 0
+end_music = TOTAL - 4.5
+while t + beat2 * 8 < end_music:
+    ch, mel = happy[k % len(happy)]
+    vel = min(0.62, 0.42 + 0.04 * k)
+    arpeggio(ch, t, beat2, vel, mel if k >= 1 else None, pad_amp=0.05)
+    t += beat2 * 8
+    k += 1
+# финальный аккорд C-dur
+for j, nt in enumerate(["C2", "C3", "G3", "C4", "E4", "G4", "C5"]):
+    add(piano(note_f(nt), 7, 0.45), t + j * 0.05, -0.3 + 0.1 * j)
+add(pad(note_f("C3"), 7, 0.05), t)
+
+
+# реверберация
+def reverb(x, secs=2.8, seed=1):
+    n = int(secs * SR)
+    r = np.random.default_rng(seed).standard_normal(n) * np.exp(-np.arange(n) / SR * 3.0)
+    r[: int(0.02 * SR)] = 0
+    m = 1 << int(np.ceil(np.log2(len(x) + n)))
+    y = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(r, m), m)[: len(x)]
+    return y * (np.sqrt(np.mean(x**2)) / (np.sqrt(np.mean(y**2)) + 1e-12))
+
+
+wet = 0.35
+L2 = L + wet * reverb(L, seed=1)
+R2 = R + wet * reverb(R, seed=2)
+mus = np.stack([L2, R2], 1)
+mus = mus / np.max(np.abs(mus)) * 0.7
+mus = mus[: int(TOTAL * SR)]
+# fade out
+fo = int(2.5 * SR)
+mus[-fo:] *= np.linspace(1, 0, fo)[:, None]
+
+
+def write_wav(path, x):
+    import wave
+    x = np.clip(x, -1, 1)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+write_wav(f"{WORK}/music.wav", mus)
+
+# исходный «живой» звук клипов (шорохи, звон теста в ведре, смех)
+amix_in = []
+filt = []
+idx = 0
+for i, (_, a) in enumerate(seg):
+    if a:
+        amix_in += ["-i", a]
+        filt.append(f"[{idx}:a]volume=9dB,afade=t=in:d=0.3,afade=t=out:st={durs[i]-0.4}:d=0.4,"
+                    f"adelay={int(starts[i]*1000)}|{int(starts[i]*1000)}[s{idx}]")
+        idx += 1
+filt.append("".join(f"[s{j}]" for j in range(idx)) + f"amix=inputs={idx}:normalize=0[amb]")
+amix_in += ["-i", f"{WORK}/music.wav"]
+filt.append(f"[{idx}:a]volume=1.0[mus]")
+filt.append(f"[mus][amb]amix=inputs=2:normalize=0,alimiter=limit=0.89,atrim=0:{TOTAL}[aout]")
+run(["ffmpeg", "-y", "-v", "error", *amix_in, "-filter_complex", ";".join(filt), "-map", "[aout]",
+     "-ar", str(SR), f"{WORK}/audio.wav"])
+
+out = os.path.join(ROOT, "montage", "dve_poloski.mp4")
+run(["ffmpeg", "-y", "-v", "error", "-i", f"{WORK}/video.mp4", "-i", f"{WORK}/audio.wav",
+     "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+     "-movflags", "+faststart", out])
+json.dump({"starts": starts, "durs": durs, "total": TOTAL, "reveal": reveal},
+          open(f"{WORK}/timeline.json", "w"), indent=1)
+print("done", out)
