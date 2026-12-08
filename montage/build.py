@@ -165,7 +165,7 @@ for si, off, dur, lines in TITLES:
 fc.append(f"{prev}fade=t=in:st=0:d=1.2,fade=t=out:st={TOTAL-1.8}:d=1.8,{','.join(draw)}[vout]")
 if not SKIP:
   run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]",
-     "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS),
+     "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-r", str(FPS),
      f"{WORK}/video.mp4"])
 print("video done")
 
