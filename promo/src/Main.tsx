@@ -101,8 +101,8 @@ const EndCard: React.FC = () => {
         <OffthreadVideo src={staticFile("clips/s14_endbg.mp4")} muted playbackRate={0.45} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ backgroundColor: "white", opacity: interpolate(frame, [0, 6], [0.6, 0], { extrapolateRight: "clamp" }) }} />
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 26, paddingBottom: 20 }}>
-        <div style={{ transform: `scale(${sp(0, 120)}) rotate(${spin}deg)` }}><OilboxIcon size={250} /></div>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 22, paddingBottom: 0 }}>
+        <div style={{ transform: `scale(${sp(0, 120)}) rotate(${spin}deg)` }}><OilboxIcon size={210} /></div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: -10 }}>
           <div style={{ transform: `scale(${sp(6)})`, filter: "drop-shadow(0 8px 26px rgba(0,0,0,0.6))" }}><Wordmark size={190} /></div>
           <div style={{ opacity: sp(9), fontFamily: FONT, fontWeight: 700, fontSize: 44, color: WHITE, marginTop: 6, whiteSpace: "nowrap" }}>Масло по допуску, Сервис по совести!</div>
@@ -124,7 +124,14 @@ const EndCard: React.FC = () => {
             <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 44, color: YELLOW, lineHeight: 1.05 }}>с. Енбекши</div>
           </div>
         </div>
-        <div style={{ marginTop: 24, transform: `scale(${sp(25) * pulse})`, fontFamily: FONT, fontWeight: 900, fontSize: 64, color: INK, background: YELLOW, borderRadius: 999, padding: "26px 64px", boxShadow: "0 18px 50px rgba(245,194,26,0.35)", textTransform: "uppercase" }}>Ждём вас!</div>
+        <div style={{ opacity: sp(22), transform: `translateY(${(1 - sp(22)) * 40}px)`, display: "flex", alignItems: "center", gap: 18 }}>
+          <svg viewBox="0 0 24 24" width={64} height={64}>
+            <circle cx="12" cy="12" r="12" fill={YELLOW} />
+            <path d="M8.6 5.8l1.6 2.9c.2.4.1.9-.2 1.2l-1 .9c.7 1.5 1.8 2.6 3.3 3.3l.9-1c.3-.3.8-.4 1.2-.2l2.9 1.6c.4.2.6.7.4 1.1l-.6 1.6c-.3.7-1 1.1-1.8 1-4.9-.6-8.7-4.4-9.3-9.3-.1-.8.3-1.5 1-1.8l1.6-.6c.4-.2.9 0 1.1.4z" fill={INK} />
+          </svg>
+          <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 70, color: WHITE, letterSpacing: 1, whiteSpace: "nowrap", textShadow: "0 6px 20px rgba(0,0,0,0.7)" }}>+7 747 500 55 26</div>
+        </div>
+        <div style={{ marginTop: 14, transform: `scale(${sp(27) * pulse})`, fontFamily: FONT, fontWeight: 900, fontSize: 64, color: INK, background: YELLOW, borderRadius: 999, padding: "26px 64px", boxShadow: "0 18px 50px rgba(245,194,26,0.35)", textTransform: "uppercase" }}>Ждём вас!</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
