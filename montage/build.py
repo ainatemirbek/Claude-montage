@@ -258,6 +258,7 @@ def pad(f, dur, amp=0.05):
 
 
 L = np.zeros(N); R = np.zeros(N)
+HB = np.zeros(N)   # сердцебиение отдельной дорожкой
 
 
 def add(sig, t0, pan=0.0, gain=1.0):
@@ -320,7 +321,9 @@ def thump(f0=55, dur=0.18, amp=0.9):
     tt = np.arange(n) / SR
     f = f0 * (1 + 1.2 * np.exp(-tt * 40))
     ph = 2 * np.cumsum(np.pi * f / SR)
-    return np.sin(ph) * np.exp(-tt * 22) * np.minimum(1, tt / 0.004) * amp
+    # основной тон + обертон, чтобы удар был слышен и в динамике телефона
+    body = np.sin(ph) + 0.45 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)
+    return body * np.exp(-tt * 22) * np.minimum(1, tt / 0.004) * amp / 1.6
 
 
 hb_start = starts[HB_SHOT] + 0.4
@@ -329,8 +332,11 @@ while tt < reveal - 0.15:
     prog = (tt - hb_start) / (reveal - hb_start)
     bpm = 58 + 40 * prog ** 1.6
     g = 0.35 + 0.55 * prog
-    add(thump(52, amp=g), tt)
-    add(thump(48, amp=g * 0.7), tt + 0.26)
+    for f0, dt, a in ((52, 0, g), (48, 0.26, g * 0.7)):
+        th = thump(f0, amp=a)
+        add(th, tt + dt)
+        i0 = int((tt + dt) * SR)
+        HB[i0:i0 + len(th)] += th[: max(0, N - i0)]
     tt += 60 / bpm
 # тихий напряжённый тон (E), нарастает
 ten_len = reveal - starts[TENSION_SHOT]
@@ -394,6 +400,9 @@ def write_wav(path, x):
 
 
 write_wav(f"{WORK}/music.wav", mus)
+hb = HB[: int(TOTAL * SR)]
+hb = hb / (np.max(np.abs(hb)) + 1e-9) * 0.5
+write_wav(f"{WORK}/heartbeat.wav", np.stack([hb, hb], 1))
 
 # исходный «живой» звук клипов (шорохи, звон теста в ведре, смех)
 amix_in = []
@@ -410,8 +419,12 @@ amix_in += ["-i", f"{WORK}/music.wav"]
 NO_MUSIC = os.environ.get("NO_MUSIC") == "1"
 if NO_MUSIC:
     # только живые звуки клипов (дыхание, всхлипы, смех, шорохи) — под свою музыку
+    # только живые звуки клипов + сердцебиение
     filt.append(f"[{idx}:a]anullsink")
-    filt.append(f"[amb]highpass=f=60,afftdn=nr=14:nf=-60,volume=4dB,alimiter=limit=0.89,atrim=0:{TOTAL}[aout]")
+    amix_in += ["-i", f"{WORK}/heartbeat.wav"]
+    filt.append(f"[amb]highpass=f=60,afftdn=nr=14:nf=-60,volume=4dB[amb2]")
+    filt.append(f"[{idx+1}:a]anull[hb]")
+    filt.append(f"[amb2][hb]amix=inputs=2:normalize=0,alimiter=limit=0.89,atrim=0:{TOTAL}[aout]")
     OUT_NAME = OUT_NAME.replace(".mp4", "_bez_muzyki.mp4")
 else:
     filt.append(f"[{idx}:a]volume=1.0[mus]")
