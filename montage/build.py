@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Сборка эмоционального ролика «Две полоски» из клипов Seedance.
 
-Запуск:  python3 montage/build.py <рабочая_папка> <шрифт.ttf>
-Результат: montage/dve_poloski.mp4
+Запуск:  python3 montage/build.py <рабочая_папка> <шрифт.ttf> [long|short]
+Результат: montage/dve_poloski.mp4 (long) или montage/dve_poloski_short.mp4 (short)
 """
 import os, subprocess, sys, json
 import numpy as np
@@ -10,6 +10,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = sys.argv[1]
 FONT = sys.argv[2]
+VARIANT = sys.argv[3] if len(sys.argv) > 3 else "long"
+WORK = os.path.join(WORK, VARIANT)
 os.makedirs(WORK, exist_ok=True)
 W, H, FPS, SR = 1080, 1920, 30, 48000
 
@@ -53,6 +55,53 @@ TITLES = [
     (14, 1.0, 3.6, ["Здравствуй, малыш."]),
     (15, 0.8, 5.0, ["Для каждой, кто ждал.", "И для тех, кто ещё ждёт."]),
 ]
+
+# служебные метки звука/титров для длинной версии
+ACT2_END = 8        # план, на котором заканчивается грустная музыка
+HB_SHOT = 8         # план, с которого начинается сердцебиение
+TENSION_SHOT = 9    # план, с которого тянется напряжённый пэд
+REVEAL_SHOT = 12    # план с двумя полосками
+CENTER_TITLES = (8, 15)
+TITLE_SIZE = 64
+OPEN_FADE = 1.2
+OUT_NAME = "dve_poloski.mp4"
+HOOK_HIT = False
+
+if VARIANT == "short":
+    # Короткая версия ~44с: в первую секунду — слёзы (хук), затем история.
+    SHOTS = [
+        ("clip", C3, 5.6, 7.9, 0.95, "warm", ("fadeblack", 0.5)),   # 0 хук: слеза
+        ("clip", C1, 10.0, 13.2, 1.0, "cold", ("fade", 0.4)),       # 1 тянется к тесту
+        ("clip", C2, 3.5, 7.4, 1.0, "cold", ("fade", 0.4)),         # 2 смотрит на тест
+        ("clip", C2, 9.0, 13.8, 1.0, "cold", ("fade", 0.4)),        # 3 грустное лицо
+        ("clip", C5, 2.5, 5.2, 1.0, "cold", ("fade", 0.4)),         # 4 тест в ведро
+        ("clip", C5, 9.0, 14.0, 1.0, "cold", ("fadeblack", 0.6)),   # 5 на полу
+        ("clip", C4, 0.5, 4.5, 1.0, "cold", ("fade", 0.4)),         # 6 новый тест
+        ("clip", C4, 10.5, 14.9, 1.0, "cold", ("fade", 0.25)),      # 7 ждёт, закрыв глаза
+        ("clip", C3, 0.0, 3.9, 0.7, "warm", ("fade", 0.4)),         # 8 ДВЕ ПОЛОСКИ
+        ("clip", C3, 4.0, 7.9, 1.0, "warm", ("fade", 0.4)),         # 9 шок -> слёзы
+        ("clip", C3, 8.0, 13.0, 1.0, "warm", ("fadeblack", 0.9)),   # 10 смех
+        ("end", C3, 12.9, 3.8, 1, "warm", None),                    # 11 финал
+    ]
+    TITLES = [
+        (0, 0.0, 2.6, ["14 месяцев", "я видела одну полоску"]),
+        (1, 0.6, 2.8, ["Каждый месяц —", "одна и та же надежда"]),
+        (3, 1.4, 3.2, ["Одна полоска."]),
+        (5, 0.8, 3.6, ["И снова.", "И снова."]),
+        (6, 0.6, 3.2, ["Но сердце всё равно ждёт."]),
+        (8, 2.0, 3.3, ["Две полоски."]),
+        (10, 0.8, 3.6, ["Здравствуй, малыш."]),
+        (11, 0.4, 3.4, ["Для каждой, кто ждал.", "И для тех, кто ещё ждёт."]),
+    ]
+    ACT2_END = 6
+    HB_SHOT = 6
+    TENSION_SHOT = 6
+    REVEAL_SHOT = 8
+    CENTER_TITLES = (0, 11)
+    TITLE_SIZE = 84
+    OPEN_FADE = 0.15
+    OUT_NAME = "dve_poloski_short.mp4"
+    HOOK_HIT = True
 
 GRADE = {
     "cold": "eq=saturation=0.86:contrast=1.04:brightness=-0.02:gamma=0.97,"
@@ -154,15 +203,15 @@ for si, off, dur, lines in TITLES:
     fi, fo = 0.8, 0.8
     alpha = (f"if(lt(t,{t0}),0,if(lt(t,{t0+fi}),(t-{t0})/{fi},"
              f"if(lt(t,{t1-fo}),1,if(lt(t,{t1}),({t1}-t)/{fo},0))))")
-    size = 64
-    base_y = int(H * 0.74) if si not in (8, 15) else int(H * 0.47)
+    size = TITLE_SIZE + (10 if (HOOK_HIT and si == 0) else 0)
+    base_y = int(H * 0.72) if si not in CENTER_TITLES else int(H * 0.47)
     for k, line in enumerate(lines):
         y = base_y + int((k - (len(lines) - 1) / 2) * size * 1.35)
         draw.append(
             f"drawtext=fontfile='{FONT}':text='{esc(line)}':fontsize={size}:fontcolor=white:"
             f"x=(w-text_w)/2:y={y}-text_h/2:shadowcolor=black@0.55:shadowx=0:shadowy=3:"
             f"alpha='{alpha}':enable='between(t,{t0},{t1})'")
-fc.append(f"{prev}fade=t=in:st=0:d=1.2,fade=t=out:st={TOTAL-1.8}:d=1.8,{','.join(draw)}[vout]")
+fc.append(f"{prev}fade=t=in:st=0:d={OPEN_FADE},fade=t=out:st={TOTAL-1.8}:d=1.8,{','.join(draw)}[vout]")
 if not SKIP:
   run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]",
      "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-r", str(FPS),
@@ -239,13 +288,18 @@ sad = [
     (["C3", "G3", "C4", "E4"], [(0, "G4", 3), (4, "E5", 2), (6, "D5", 2)]),
     (["G2", "D3", "G3", "B3"], [(0, "B4", 6), (6, "D5", 2)]),
 ]
-act2_end = starts[8] + 0.6
-t = 0.3
+act2_end = starts[ACT2_END] + 0.6
+t = starts[1] if HOOK_HIT else 0.3
+if HOOK_HIT:
+    # удар-аккорд на первом кадре: сразу цепляет звуком
+    for j, nt in enumerate(["A1", "A2", "E3", "C4", "E4", "A4"]):
+        add(piano(note_f(nt), 4, 0.55), 0.02 + j * 0.03, -0.2 + 0.08 * j)
+    add(pad(note_f("A3"), 4, 0.04), 0)
 k = 0
 while t + beat * 8 < act2_end:
     ch, mel = sad[k % 4]
-    vel = 0.42 if k < 4 else 0.5
-    arpeggio(ch, t, beat, vel, mel if k >= 2 else None)
+    vel = 0.42 if (k < 4 and not HOOK_HIT) else 0.5
+    arpeggio(ch, t, beat, vel, mel if (k >= 2 or HOOK_HIT) else None)
     t += beat * 8
     k += 1
 # последний аккорд — тянется в тишину
@@ -255,7 +309,7 @@ add(piano(note_f("A4"), 5, 0.3), t + 0.05, 0.2)
 add(pad(note_f("A3"), 5, 0.03), t)
 
 # Акт 3: тишина + сердцебиение + тянущийся низкий пэд
-reveal = starts[12] + 0.15   # две полоски видны с первого кадра плана
+reveal = starts[REVEAL_SHOT] + 0.15   # две полоски видны с первого кадра плана
 
 
 def thump(f0=55, dur=0.18, amp=0.9):
@@ -266,7 +320,7 @@ def thump(f0=55, dur=0.18, amp=0.9):
     return np.sin(ph) * np.exp(-tt * 22) * np.minimum(1, tt / 0.004) * amp
 
 
-hb_start = starts[8] + 0.4
+hb_start = starts[HB_SHOT] + 0.4
 tt = hb_start
 while tt < reveal - 0.15:
     prog = (tt - hb_start) / (reveal - hb_start)
@@ -276,9 +330,9 @@ while tt < reveal - 0.15:
     add(thump(48, amp=g * 0.7), tt + 0.26)
     tt += 60 / bpm
 # тихий напряжённый тон (E), нарастает
-ten_len = reveal - starts[9]
-add(pad(note_f("E3"), ten_len, 0.03), starts[9])
-add(pad(note_f("B3"), ten_len, 0.018), starts[9] + 1.5)
+ten_len = reveal - starts[TENSION_SHOT]
+add(pad(note_f("E3"), ten_len, 0.03), starts[TENSION_SHOT])
+add(pad(note_f("B3"), ten_len, 0.018), starts[TENSION_SHOT] + 1.5)
 
 # Акт 4: свет — C-dur, после секунды тишины
 beat2 = 0.42
@@ -294,7 +348,7 @@ t = reveal + 0.9
 # одна высокая нота-«вдох» прямо в момент открытия
 add(piano(note_f("E6"), 4, 0.35), reveal + 0.15, 0.3)
 k = 0
-end_music = TOTAL - 4.5
+end_music = TOTAL - (3.5 if HOOK_HIT else 4.5)
 while t + beat2 * 8 < end_music:
     ch, mel = happy[k % len(happy)]
     vel = min(0.62, 0.42 + 0.04 * k)
@@ -355,7 +409,7 @@ filt.append(f"[mus][amb]amix=inputs=2:normalize=0,alimiter=limit=0.89,atrim=0:{T
 run(["ffmpeg", "-y", "-v", "error", *amix_in, "-filter_complex", ";".join(filt), "-map", "[aout]",
      "-ar", str(SR), f"{WORK}/audio.wav"])
 
-out = os.path.join(ROOT, "montage", "dve_poloski.mp4")
+out = os.path.join(ROOT, "montage", OUT_NAME)
 run(["ffmpeg", "-y", "-v", "error", "-i", f"{WORK}/video.mp4", "-i", f"{WORK}/audio.wav",
      "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
      "-movflags", "+faststart", out])
