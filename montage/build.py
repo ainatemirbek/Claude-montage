@@ -79,7 +79,7 @@ if VARIANT == "short":
         ("clip", C4, 0.5, 4.5, 1.0, "cold", ("fade", 0.4)),         # 6 новый тест
         ("clip", C4, 10.5, 14.9, 1.0, "cold", ("fade", 0.25)),      # 7 ждёт, закрыв глаза
         ("clip", C3, 0.0, 3.9, 0.7, "warm", ("fade", 0.4)),         # 8 ДВЕ ПОЛОСКИ
-        ("clip", C3, 4.0, 7.9, 1.0, "warm", ("fade", 0.4)),         # 9 шок -> слёзы
+        ("clip", C3, 6.0, 7.9, 0.8, "warm", ("fade", 0.4)),         # 9 слеза (без взгляда в камеру 4–6с)
         ("clip", C3, 8.0, 13.0, 1.0, "warm", ("fadeblack", 0.9)),   # 10 смех
         ("end", C3, 12.9, 3.8, 1, "warm", None),                    # 11 финал
     ]
@@ -407,8 +407,15 @@ for i, (_, a) in enumerate(seg):
         idx += 1
 filt.append("".join(f"[s{j}]" for j in range(idx)) + f"amix=inputs={idx}:normalize=0[amb]")
 amix_in += ["-i", f"{WORK}/music.wav"]
-filt.append(f"[{idx}:a]volume=1.0[mus]")
-filt.append(f"[mus][amb]amix=inputs=2:normalize=0,alimiter=limit=0.89,atrim=0:{TOTAL}[aout]")
+NO_MUSIC = os.environ.get("NO_MUSIC") == "1"
+if NO_MUSIC:
+    # только живые звуки клипов (дыхание, всхлипы, смех, шорохи) — под свою музыку
+    filt.append(f"[{idx}:a]anullsink")
+    filt.append(f"[amb]highpass=f=60,afftdn=nr=14:nf=-60,volume=4dB,alimiter=limit=0.89,atrim=0:{TOTAL}[aout]")
+    OUT_NAME = OUT_NAME.replace(".mp4", "_bez_muzyki.mp4")
+else:
+    filt.append(f"[{idx}:a]volume=1.0[mus]")
+    filt.append(f"[mus][amb]amix=inputs=2:normalize=0,alimiter=limit=0.89,atrim=0:{TOTAL}[aout]")
 run(["ffmpeg", "-y", "-v", "error", *amix_in, "-filter_complex", ";".join(filt), "-map", "[aout]",
      "-ar", str(SR), f"{WORK}/audio.wav"])
 
