@@ -26,7 +26,7 @@ const Caption: React.FC<{ lines: string[]; dur: number; hook?: boolean }> = ({ l
             <div key={i} style={{
               transform: `translateX(${(1 - s) * (i % 2 ? 260 : -260)}px) rotate(${hi ? -2.5 : 0}deg) scale(${0.6 + 0.4 * s})`,
               opacity: Math.min(1, s * 1.4),
-              fontFamily: FONT, fontWeight: 900, fontSize: size, lineHeight: 1.05, textTransform: "uppercase",
+              fontFamily: FONT, fontWeight: 900, fontSize: size, lineHeight: 1.05, textTransform: l.includes("Oilbox") ? "none" : "uppercase",
               color: hi ? INK : WHITE,
               background: hi ? YELLOW : "transparent",
               padding: hi ? "10px 30px 14px" : 0,
@@ -102,9 +102,13 @@ const EndCard: React.FC = () => {
       </AbsoluteFill>
       <AbsoluteFill style={{ backgroundColor: "white", opacity: interpolate(frame, [0, 6], [0.6, 0], { extrapolateRight: "clamp" }) }} />
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 26, paddingBottom: 20 }}>
-        <div style={{ transform: `scale(${sp(0, 120)}) rotate(${spin}deg)` }}><OilboxIcon size={300} /></div>
-        <div style={{ transform: `scale(${sp(6)})`, filter: "drop-shadow(0 8px 26px rgba(0,0,0,0.6))" }}><Wordmark size={176} /></div>
-        <div style={{ opacity: sp(11), transform: `translateY(${(1 - sp(11)) * 40}px)`, fontFamily: FONT, fontWeight: 900, fontSize: 58, color: WHITE, letterSpacing: 3, textTransform: "uppercase" }}>Пункт замены масла</div>
+        <div style={{ transform: `scale(${sp(0, 120)}) rotate(${spin}deg)` }}><OilboxIcon size={250} /></div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: -10 }}>
+          <div style={{ transform: `scale(${sp(6)})`, filter: "drop-shadow(0 8px 26px rgba(0,0,0,0.6))" }}><Wordmark size={190} /></div>
+          <div style={{ opacity: sp(9), fontFamily: FONT, fontWeight: 700, fontSize: 44, color: WHITE, marginTop: 6, whiteSpace: "nowrap" }}>Масло по допуску, Сервис по совести!</div>
+          <div style={{ height: 8, width: 840 * Math.min(1, Math.max(0, sp(10, 90))), background: YELLOW, borderRadius: 4, marginTop: 14 }} />
+        </div>
+        <div style={{ opacity: sp(11), transform: `translateY(${(1 - sp(11)) * 40}px)`, fontFamily: FONT, fontWeight: 900, fontSize: 50, color: WHITE, letterSpacing: 3, textTransform: "uppercase", marginTop: 10 }}>Пункт замены масла</div>
         <div style={{ opacity: sp(15), transform: `translateY(${(1 - sp(15)) * 40}px)`, fontFamily: FONT, fontWeight: 700, fontSize: 46, color: YELLOW }}>Май ауыстыру орталығы</div>
         <div style={{
           marginTop: 26, opacity: sp(19), transform: `translateY(${(1 - sp(19)) * 40}px)`,

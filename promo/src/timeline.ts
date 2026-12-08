@@ -13,7 +13,7 @@ export type Scene = {
 
 export const SCENES: Scene[] = [
   { clip: "s01_car", beats: 4, lines: ["Пора менять", "масло?"], hook: true, sfx: "hit" },
-  { clip: "s02_sign", beats: 5, lines: ["Приезжайте", "в OIL BOX"], sfx: "whoosh" },
+  { clip: "s02_sign", beats: 5, lines: ["Приезжайте", "в Oilbox"], sfx: "whoosh" },
   { clip: "s03_box", beats: 3, lines: ["Просторные", "боксы"], sfx: "whoosh" },
   { clip: "s04_oils", beats: 4, lines: ["Большой выбор", "масел"], sfx: "pop" },
   { clip: "s05_filters", beats: 3, lines: ["Фильтры", "в наличии"], sfx: "pop" },

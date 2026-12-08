@@ -1,7 +1,7 @@
 import React from "react";
 import { FONT, INK, YELLOW } from "./ui";
 
-/** Gear + oil drop mark, in the colours of the OIL BOX sign. */
+/** Gear + oil drop mark, in the colours of the Oilbox brand. */
 export const OilboxIcon: React.FC<{ size?: number; bg?: string; fg?: string }> = ({ size = 200, bg = YELLOW, fg = INK }) => {
   const teeth = 10;
   return (
@@ -18,5 +18,5 @@ export const OilboxIcon: React.FC<{ size?: number; bg?: string; fg?: string }> =
 };
 
 export const Wordmark: React.FC<{ size: number; color?: string }> = ({ size, color = YELLOW }) => (
-  <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: size, color, letterSpacing: size * 0.02, lineHeight: 1 }}>OIL BOX</div>
+  <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: size, color, letterSpacing: -size * 0.015, lineHeight: 1 }}>Oilbox</div>
 );
