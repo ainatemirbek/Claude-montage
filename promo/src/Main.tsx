@@ -98,15 +98,29 @@ const EndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: INK }}>
       <AbsoluteFill style={{ transform: `scale(${1.25 + frame * 0.0015})`, filter: "blur(16px) brightness(0.38) saturate(1.2)" }}>
-        <OffthreadVideo src={staticFile("clips/s14_endbg.mp4")} muted playbackRate={0.55} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <OffthreadVideo src={staticFile("clips/s14_endbg.mp4")} muted playbackRate={0.45} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ backgroundColor: "white", opacity: interpolate(frame, [0, 6], [0.6, 0], { extrapolateRight: "clamp" }) }} />
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 34, paddingBottom: 60 }}>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 26, paddingBottom: 20 }}>
         <div style={{ transform: `scale(${sp(0, 120)}) rotate(${spin}deg)` }}><OilboxIcon size={300} /></div>
         <div style={{ transform: `scale(${sp(6)})`, filter: "drop-shadow(0 8px 26px rgba(0,0,0,0.6))" }}><Wordmark size={176} /></div>
         <div style={{ opacity: sp(11), transform: `translateY(${(1 - sp(11)) * 40}px)`, fontFamily: FONT, fontWeight: 900, fontSize: 58, color: WHITE, letterSpacing: 3, textTransform: "uppercase" }}>Пункт замены масла</div>
         <div style={{ opacity: sp(15), transform: `translateY(${(1 - sp(15)) * 40}px)`, fontFamily: FONT, fontWeight: 700, fontSize: 46, color: YELLOW }}>Май ауыстыру орталығы</div>
-        <div style={{ marginTop: 40, transform: `scale(${sp(22) * pulse})`, fontFamily: FONT, fontWeight: 900, fontSize: 64, color: INK, background: YELLOW, borderRadius: 999, padding: "26px 64px", boxShadow: "0 18px 50px rgba(245,194,26,0.35)", textTransform: "uppercase" }}>Ждём вас!</div>
+        <div style={{
+          marginTop: 26, opacity: sp(19), transform: `translateY(${(1 - sp(19)) * 40}px)`,
+          display: "flex", alignItems: "center", gap: 22, background: "rgba(20,22,25,0.6)",
+          border: `4px solid ${YELLOW}`, borderRadius: 28, padding: "20px 38px",
+        }}>
+          <svg viewBox="0 0 24 24" width={84} height={84}>
+            <path d="M12 2C8 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3-7-7-7z" fill={YELLOW} />
+            <circle cx="12" cy="9" r="2.8" fill={INK} />
+          </svg>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 56, color: WHITE, lineHeight: 1.05 }}>ул. Шоссейная, 3</div>
+            <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 44, color: YELLOW, lineHeight: 1.05 }}>с. Енбекши</div>
+          </div>
+        </div>
+        <div style={{ marginTop: 24, transform: `scale(${sp(25) * pulse})`, fontFamily: FONT, fontWeight: 900, fontSize: 64, color: INK, background: YELLOW, borderRadius: 999, padding: "26px 64px", boxShadow: "0 18px 50px rgba(245,194,26,0.35)", textTransform: "uppercase" }}>Ждём вас!</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );

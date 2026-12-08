@@ -26,7 +26,7 @@ export const SCENES: Scene[] = [
   { clip: "s12_pour2", beats: 4, lines: ["Двигатель", "и АКПП"], sfx: "pop" },
   { clip: "s13_cap", beats: 4, lines: ["Готово!", "Можно ехать"], sfx: "ding" },
 ];
-export const END_BEATS = 8;
+export const END_BEATS = 10;
 
 const f = (b: number) => Math.round(b * BEAT);
 let acc = 0;
