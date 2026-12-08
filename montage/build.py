@@ -84,7 +84,7 @@ if VARIANT == "short":
         ("end", C3, 12.9, 3.8, 1, "warm", None),                    # 11 финал
     ]
     TITLES = [
-        (0, 0.0, 2.6, ["14 месяцев", "я видела одну полоску"]),
+        (0, 0.0, 2.3, ["14 месяцев", "я видела одну полоску"]),
         (1, 0.6, 2.8, ["Каждый месяц —", "одна и та же надежда"]),
         (3, 1.4, 3.2, ["Одна полоска."]),
         (5, 0.8, 3.6, ["И снова.", "И снова."]),
@@ -97,7 +97,7 @@ if VARIANT == "short":
     HB_SHOT = 6
     TENSION_SHOT = 6
     REVEAL_SHOT = 8
-    CENTER_TITLES = (0, 11)
+    CENTER_TITLES = (11,)
     TITLE_SIZE = 84
     OPEN_FADE = 0.15
     OUT_NAME = "dve_poloski_short.mp4"
@@ -136,7 +136,7 @@ print("total", round(TOTAL, 2))
 SKIP = os.environ.get("SKIP_VIDEO") == "1"
 seg = []
 for i, s in enumerate(SHOTS):
-    if SKIP:
+    if SKIP or (os.environ.get("REUSE_SHOTS") == "1" and os.path.exists(f"{WORK}/v{i:02d}.mp4")):
         a_p = f"{WORK}/a{i:02d}.wav"
         seg.append((f"{WORK}/v{i:02d}.mp4", a_p if s[0] == "clip" else None)); continue
     kind, src, a, b, sp, grade, _ = s
@@ -200,11 +200,14 @@ draw = []
 for si, off, dur, lines in TITLES:
     t0 = starts[si] + off
     t1 = t0 + dur
-    fi, fo = 0.8, 0.8
+    hook = HOOK_HIT and si == 0
+    fi, fo = (0.001, 0.5) if hook else (0.8, 0.8)
     alpha = (f"if(lt(t,{t0}),0,if(lt(t,{t0+fi}),(t-{t0})/{fi},"
              f"if(lt(t,{t1-fo}),1,if(lt(t,{t1}),({t1}-t)/{fo},0))))")
     size = TITLE_SIZE + (10 if (HOOK_HIT and si == 0) else 0)
     base_y = int(H * 0.72) if si not in CENTER_TITLES else int(H * 0.47)
+    if hook:
+        base_y = int(H * 0.15)
     for k, line in enumerate(lines):
         y = base_y + int((k - (len(lines) - 1) / 2) * size * 1.35)
         draw.append(
