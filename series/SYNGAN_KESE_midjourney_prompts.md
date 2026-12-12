@@ -181,3 +181,19 @@ Keep exactly the same woman from the attached image: same face, same slightly pl
 ```
 Keep exactly the same woman from the attached image: same face, figure and hairstyle. She wears a long cream cardigan over a soft gray home dress, small gold earrings, standing in the hallway of a modern apartment in the evening, tired and worried expression. Photorealistic cinematic film still, warm muted colors. Vertical 9:16 frame.
 ```
+
+---
+
+## Обновление 2: Ләззат — холодная, статная, в достатке (Nano Banana, новое лицо)
+
+Старые картинки Ләззат НЕ прикрепляйте. Для света можно прикрепить портрет Зейнеп.
+
+**Основной образ:**
+```
+Photorealistic portrait of a 34-year-old Kazakh woman, the wife of a wealthy businessman. Tall and stately, perfectly straight posture, chin slightly raised. Beautiful but cold face with Central Asian Kazakh features, high cheekbones, well-groomed skin, light natural makeup, sleek black hair pulled back into a smooth low bun. Cold, detached, judging gaze looking slightly down at someone off camera, lips pressed in a thin line, no smile. She wears an elegant expensive home outfit: a cream silk pajama-style set with long sleeves, small diamond stud earrings, a thin gold bracelet and a wedding ring, neat nude manicure. Arms crossed. Background: a spacious modern kitchen-dining room in a luxurious Kazakh apartment, soft winter daylight from a large window. Cinematic film still, natural skin texture, warm muted colors, 85mm lens, shallow depth of field. Vertical 9:16 frame.
+```
+
+**Вариант с кашемиром:**
+```
+Same woman, wearing a long camel-colored cashmere cardigan over a fitted black knit home dress, standing tall in the hallway of a luxurious modern apartment, holding a phone, cold indifferent expression. Photorealistic cinematic film still, warm muted colors. Vertical 9:16 frame.
+```
