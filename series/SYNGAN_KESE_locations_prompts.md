@@ -64,8 +64,9 @@ cozy modern child's bedroom in the same apartment, single bed with a space-theme
 ```
 
 ### 8. Комната Зейнеп (3-я серия: серьга, комод)
+Современная комната в той же квартире, но с личными вещами апы. Без советского серванта и кружев.
 ```
-bright room of an elderly Kazakh grandmother inside the same modern apartment, a classic wooden chest of drawers (komod) with a mirror, a tin tea box on the komod, a lace doily, framed old black-and-white family photos, a single bed with a traditional Kazakh syrmak rug beside it, a small prayer mat folded on a chair, window with lace curtains, soft morning light, the room feels warmer and more old-fashioned than the rest of the apartment, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
+A bedroom for the grandmother in the same apartment as the attached kitchen, same modern interior style, materials and colors. Calm and warm: light walls, oak wood floor, a neat single bed with a soft beige blanket and a small cushion with Kazakh ornament embroidery, a modern wooden chest of drawers with a round mirror above it, on the chest: an old tin tea box, a small jewelry dish with gold earrings, and a few framed family photos (including old black-and-white ones), a comfortable armchair by the large window with a knitting basket and yarn beside it, a folded prayer mat on the armchair, light linen curtains, soft warm morning light. Modern and cozy, with a few personal traditional touches. No people. Photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
 ```
 
 ### 9. Балкон / лоджия, ночь (2-я серия, финал)
