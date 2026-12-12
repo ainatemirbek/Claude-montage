@@ -61,17 +61,17 @@ extreme close-up of elderly wrinkled trembling hands of a Kazakh grandmother hol
 
 **Портрет**
 ```
-close-up portrait of a 33-year-old Kazakh woman, housewife, attractive but stern face, permanently displeased resting expression, tightly pressed thin lips with slightly downturned corners, sharp straight eyebrows drawn together, narrowed dark almond-shaped eyes with a cold judging look, faint frown line between the brows, tired dark circles, no makeup, black hair pulled back in a tight low bun, beige home cardigan, arms crossed, looking slightly down at someone off camera, photorealistic cinematic film still, natural skin texture, soft natural window light, shot on ARRI Alexa, 85mm lens, shallow depth of field, muted warm color grading --ar 4:5 --v 7 --style raw
+close-up portrait of a 33-year-old Kazakh woman, housewife, slightly plump and full-figured, soft round full face with chubby cheeks, small double chin, Central Asian Kazakh facial features, narrow dark eyes under heavy brows drawn together, stern displeased expression, pressed full lips with downturned corners, tired skin with faint dark circles, no makeup, black hair in a messy low bun, oversized beige knitted cardigan over a gray t-shirt, arms crossed, standing in a modest Kazakh apartment kitchen, soft natural daylight, warm muted colors, gentle contrast, photorealistic cinematic film still, natural skin texture, 85mm lens, shallow depth of field --ar 4:5 --v 7 --style raw
 ```
 
 **Лист персонажа**
 ```
-character reference sheet of the same stern 33-year-old Kazakh woman with a tight low black bun, slim, beige home cardigan over a gray t-shirt, dark home trousers, house slippers, front view, side view, three-quarter view, full body, neutral gray studio background, photorealistic, natural skin texture, soft even studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
+character reference sheet of the same stern slightly plump 33-year-old Kazakh woman with a messy low black bun, beige home cardigan over a gray t-shirt, dark home trousers, house slippers, front view, side view, three-quarter view, full body, neutral gray studio background, photorealistic, natural skin texture, soft even studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
 ```
 
 **Лист эмоций**
 ```
-facial expression reference sheet of the same stern 33-year-old Kazakh woman with a tight low black bun, 6 close-up portraits in a grid: sharp irritated outburst, cold disapproving stare with pressed lips, exhausted waiting for an answer, scared protective mother, pale and nauseous covering her mouth with her hand, quiet tears holding knitted baby booties, neutral gray background, photorealistic, natural skin texture, realistic emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
+facial expression reference sheet of the same stern slightly plump 33-year-old Kazakh woman with a messy low black bun, 6 close-up portraits in a grid: sharp irritated outburst, cold disapproving stare with pressed lips, exhausted waiting for an answer, scared protective mother, pale and nauseous covering her mouth with her hand, quiet tears holding knitted baby booties, neutral gray background, photorealistic, natural skin texture, realistic emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
 ```
 
 ---
