@@ -1,93 +1,95 @@
 # «СЫНҒАН КЕСЕ» — референсы локаций (Nano Banana)
 
-Время действия: зима, обычная многоэтажка в казахстанском городе.
-Все локации генерируем **пустыми, без людей** (`no people`) — потом в них ставятся персонажи.
+Время действия: зима. Семья **обеспеченная**: Дәурен — предприниматель.
+Квартира в современном жилом комплексе: хороший ремонт, качественная мебель, казахские детали в интерьере (ою, сырмақ, фото родных, сервиз).
+Все локации генерируем **пустыми, без людей** — потом в них ставятся персонажи.
+
+> Драматургический плюс: деньги у семьи есть. Значит, апу отдают не из бедности, а потому что не хватает терпения и времени. Спор в комментариях от этого только острее.
 
 ## Как делать в Nano Banana
-- Nano Banana понимает обычный текст, параметры вида `--ar`, `--v`, `--sref` ему не нужны. Формат 9:16 выберите в настройках соотношения сторон, если он там есть; в промптах он тоже прописан словами.
+- Параметры вида `--ar`, `--v`, `--sref` не нужны. Формат 9:16 выберите в настройках, если он есть; в промптах он прописан словами.
 - **Чтобы свет совпал с персонажами:** прикрепите портрет Зейнеп и допишите в начало промпта:
   `Use the same lighting, color grading and photographic style as the attached portrait, but show only the empty location.`
-- **Кухня:** прикрепите картинку Ләззат в халате и допишите:
-  `Recreate exactly the same kitchen as in the attached image (same cabinets, tiles, curtains, gas stove), but empty, without the woman.`
-- Для остальных комнат квартиры прикладывайте уже готовую кухню: `in the same apartment as the attached kitchen, same wallpaper style and colors`. Так квартира будет выглядеть единой.
-- Для главных локаций сделайте 2 ракурса: общий план и обратную точку. Для второго ракурса прикрепите первый и напишите: `Show the same room from the opposite side.`
+- Сначала сделайте и утвердите **кухню**. Все остальные комнаты делайте, прикладывая её: `in the same apartment as the attached kitchen, same interior style, materials and colors`. Так квартира будет выглядеть единой.
+- Для главных локаций сделайте 2 ракурса: общий план и обратную точку (`Show the same room from the opposite side.`).
+- Ночные версии получайте правкой дневных: `Make it the same room at night, lights off, cold blue moonlight from the window.`
 - Сохраните удачные картинки как `loc_kitchen_day.jpg`, `loc_kitchen_night.jpg` и т.д.
-- Ночную версию проще получить правкой дневной: прикрепите дневную кухню и напишите `Make it the same kitchen at night, lights off, cold blue moonlight from the window.`
 
 ---
 
 ## КВАРТИРА
 
-### 1. Кухня, день (1–2 серии) · главная локация
+### 1. Кухня-столовая, день (1–2 серии) · главная локация
 ```
-empty small kitchen in an old Kazakh apartment, beige kitchen cabinets, beige tiled wall, white gas stove with four burners, metal kettle, spice rack, window with floral curtains, low wooden dastarkhan table covered with a clean white embroidered tablecloth, tea bowls and a bowl of sorpa on the table, soft winter daylight from the window, lived-in and modest, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
+empty spacious modern kitchen-dining room in a well-off Kazakh family apartment in a new residential complex, light wood and warm beige kitchen cabinets, stone countertop, built-in oven and a modern gas cooktop with knobs, large window with light curtains and a snowy city view, a round wooden dining table covered with a white tablecloth with subtle Kazakh ornament embroidery, a white tea set and a bowl of sorpa, baursaks in a dish, a glass cabinet with a traditional Kazakh tea service, a framed family photo on the wall, clean and tidy, soft winter daylight, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
 ```
 **Обратная точка:**
 ```
-the same small Kazakh apartment kitchen seen from the window side, doorway to a narrow hallway, beige cabinets, white gas stove, dastarkhan table with a white embroidered tablecloth in the foreground, soft winter daylight, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
+Show the same kitchen-dining room from the opposite side, from the window looking toward the doorway and the hallway, same furniture, same table and tablecloth.
 ```
 
 ### 2. Кухня, ночь (1-я серия, финал)
 ```
-the same small Kazakh apartment kitchen at night, lights off, cold blue moonlight from the window with floral curtains, white gas stove, a kitchen trash bin near the sink, faint shapes of porcelain shards in the bin, quiet and dark, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+Make it the same kitchen at night, lights off, cold blue moonlight and city lights from the large window, a kitchen trash bin under the sink with its door slightly open.
 ```
 
-### 3. Газовая плита крупно (2-я серия, хук)
+### 3. Плита крупно (2-я серия, хук)
 ```
-close-up of an old white gas stove in a Kazakh apartment kitchen, one burner knob turned on with no flame, a cold bowl of sorpa nearby, dim daylight, tense atmosphere, no people, photorealistic cinematic film still, shallow depth of field. Vertical 9:16 frame.
+Close-up of the gas cooktop from this kitchen, one burner knob turned on with no flame, a cold bowl of soup on the counter nearby, dim daylight, tense atmosphere, no people. Vertical 9:16 frame.
 ```
+*Важно: для сюжета нужна именно газовая плита с ручками, а не индукционная.*
 
 ### 4. Прихожая (1-я серия, 18:00; 3-я серия, уход)
 ```
-narrow hallway of an old Kazakh apartment, front door with a lock, coat hooks with winter coats, shoe rack with slippers, small mirror, a round wall clock showing 6:00, warm evening lamp light, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
+spacious modern entrance hall of the same apartment, front door with an electronic lock, built-in wardrobe with mirrored doors, a bench with slippers, a small console with a key tray, a round wall clock showing 6:00, warm evening lighting, a small traditional Kazakh ornament on the wall, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
 ```
 
 ### 5. Дверь ванной (1-я серия, стакан воды)
 ```
-closed bathroom door in a narrow hallway of a Kazakh apartment, a glass of water standing on the floor by the door, warm daylight from the kitchen, no people, photorealistic cinematic film still, shallow depth of field. Vertical 9:16 frame.
+closed bathroom door in the hallway of the same modern apartment, a glass of water standing on the floor by the door, warm daylight from the kitchen, no people, photorealistic cinematic film still, shallow depth of field. Vertical 9:16 frame.
 ```
 
-### 6. Спальня супругов, вечер (1–2 серии)
+### 6. Спальня супругов (1–2 серии)
 ```
-modest bedroom in a Kazakh apartment in the evening, double bed with a patterned bedspread, wardrobe with a mirrored door, bedside table with a lamp and a phone, a men's wristwatch on the nightstand, warm dim lamp light, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
+modern master bedroom in the same well-off Kazakh apartment in the evening, large bed with a soft headboard and neat bedding, built-in wardrobe, bedside tables with warm lamps, a phone and a men's wristwatch on the nightstand, large window with blackout curtains, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
 ```
 **Ночью (4-я серия, финал):**
 ```
-the same bedroom at night, dark, a phone on the bedside table next to car keys, the phone screen glowing in the dark, no people, photorealistic cinematic film still, shallow depth of field. Vertical 9:16 frame.
+Make it the same bedroom at night, dark, a phone on the bedside table next to car keys, the phone screen glowing in the dark.
 ```
 
 ### 7. Комната Әлішера
 ```
-small child's bedroom in a Kazakh apartment, single bed with a cartoon blanket, a shoebox under the bed, a small desk with crayons and drawings, toys on the shelf, window with light curtains, soft daylight, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
+cozy modern child's bedroom in the same apartment, single bed with a space-themed blanket, a shoebox under the bed, a desk with crayons and drawings, shelves with toys and books, a soft rug, window with light curtains, soft daylight, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
 ```
 
 ### 8. Комната Зейнеп (3-я серия: серьга, комод)
 ```
-small room of an elderly Kazakh woman, old wooden chest of drawers (komod) with a mirror, a tin tea box on the komod, a lace doily, framed old family photos, a single bed with a tekemet carpet on the wall, Soviet-era glass cabinet with dishes, window with lace curtains, soft morning light, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
+bright room of an elderly Kazakh grandmother inside the same modern apartment, a classic wooden chest of drawers (komod) with a mirror, a tin tea box on the komod, a lace doily, framed old black-and-white family photos, a single bed with a traditional Kazakh syrmak rug beside it, a small prayer mat folded on a chair, window with lace curtains, soft morning light, the room feels warmer and more old-fashioned than the rest of the apartment, no people, photorealistic cinematic film still, warm muted colors, 24mm lens. Vertical 9:16 frame.
 ```
 
-### 9. Балкон, ночь (2-я серия, финал)
+### 9. Балкон / лоджия, ночь (2-я серия, финал)
 ```
-enclosed glazed balcony of a Kazakh apartment at night, old window frames, snowy city lights and apartment blocks outside, a few storage boxes, cold blue light, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+glazed loggia of a modern high-rise apartment at night, panoramic windows, snowy city lights and residential towers outside, a small chair, cold blue light, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
 ```
 
 ---
 
 ## ДОМ И УЛИЦА
 
-### 10. Подъезд, лестничная площадка (2-я серия)
+### 10. Лестничная площадка / холл у лифта (2-я серия)
 ```
-staircase landing in an old Soviet apartment block in Kazakhstan, painted green and beige walls, metal mailboxes, apartment doors, a dim lamp, winter daylight from a small window, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+clean modern elevator hall of a new residential complex in Kazakhstan, elevator doors, apartment doors, tiled floor, soft ceiling lights, a window with a winter view, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
 ```
 
-### 11. Двор многоэтажки, зима (2-я серия)
+### 11. Двор жилого комплекса, зима (2-я серия)
 ```
-courtyard of a Soviet-era apartment block in Kazakhstan in winter, snow on the ground, a children's playground, parked cars, bare trees, gray sky, entrance door of the building, no people, photorealistic cinematic film still, muted cold colors, 24mm lens. Vertical 9:16 frame.
+courtyard of a modern residential complex in Kazakhstan in winter, snow-covered playground, neat paths, benches, modern high-rise buildings around, building entrance with a canopy, gray winter sky, no people, photorealistic cinematic film still, muted cold colors, 24mm lens. Vertical 9:16 frame.
 ```
 
 ### 12. Салон машины (3-я и 5-я серии)
 ```
-interior of a white sedan car in winter, view from the back seat toward the driver seat and the windshield, snowy road outside, foggy windows, a small air freshener on the mirror, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+interior of a white premium SUV in winter, view from the back seat toward the driver seat and the windshield, leather seats, snowy road outside, slightly foggy windows, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
 ```
 **Метель на трассе (4–5 серии):**
 ```
@@ -96,26 +98,28 @@ snowy highway outside a Kazakh city during a blizzard, low visibility, headlight
 
 ---
 
-## ДОМ ПРЕСТАРЕЛЫХ
+## ДОМ ПРЕСТАРЕЛЫХ (частный пансионат)
 
-### 13. Здание снаружи, с забором (3-я серия)
-```
-exterior of a modest two-story nursing home building in a Kazakh city in winter, metal fence with a gate, entrance with a small canopy, an empty sign board above the door, snow, gray overcast sky, a parking spot by the fence, photorealistic cinematic film still, muted cold colors, 24mm lens. Vertical 9:16 frame.
-```
-*Надпись «ҚАРТТАР ҮЙІ» добавьте на пустую вывеску в монтаже: нейросеть может написать её с ошибками; Nano Banana пишет текст лучше Midjourney, можно попробовать сразу: `the sign above the door reads ҚАРТТАР ҮЙІ in Kazakh Cyrillic letters`, но проверьте каждую букву.*
+Раз у семьи есть деньги, Дәурен отвозит маму в **частный пансионат**: чисто, уютно, есть персонал. Но одиночество от этого не меньше. Так даже сильнее: «всё оплачено, а сына нет».
 
-### 14. Комната Зейнеп в доме престарелых (3–5 серии) · главная локация
+### 13. Здание снаружи (3-я серия)
 ```
-small room in a nursing home, single neatly made bed with a gray blanket, a wooden chair by the window, a wall calendar with crossed-out days, a nightstand, pale green walls, window overlooking a snowy fence and a parking spot, cold gray-blue daylight, lonely atmosphere, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+exterior of a small private nursing home in a quiet area outside a Kazakh city in winter, a neat two-story building, metal fence with a gate, entrance with a canopy, a sign board above the door, snow, gray overcast sky, a parking spot by the fence, photorealistic cinematic film still, muted cold colors, 24mm lens. Vertical 9:16 frame.
 ```
-**Финал (5-я серия): пустая заправленная кровать, платок на стуле:**
+*Надпись: попробуйте сразу `the sign above the door reads ҚАРТТАР ҮЙІ in Kazakh Cyrillic letters` и проверьте каждую букву, или добавьте её в монтаже.*
+
+### 14. Комната Зейнеп в пансионате (3–5 серии) · главная локация
 ```
-the same nursing home room, the bed perfectly made and empty, a white headscarf hanging on the back of the chair by the window, soft morning light through the window, silence, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+clean private nursing home room, single neatly made bed with a beige blanket, a wooden chair by the window, a wall calendar with crossed-out days, a nightstand with a glass of water, light walls, a window overlooking a snowy fence and a parking spot, cold gray-blue daylight, tidy but lonely atmosphere, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+```
+**Финал (5-я серия):**
+```
+The same room, the bed perfectly made and empty, a white headscarf hanging on the back of the chair by the window, soft morning light, silence, no people.
 ```
 
 ### 15. Коридор / приёмная
 ```
-corridor of a modest nursing home, linoleum floor, pale walls with handrails, a reception desk with papers, fluorescent lights, cold gray-blue tones, no people, photorealistic cinematic film still, 24mm lens. Vertical 9:16 frame.
+corridor of a clean private nursing home, light walls with handrails, a reception desk, soft lighting, a potted plant, quiet, no people, photorealistic cinematic film still, cool muted tones, 24mm lens. Vertical 9:16 frame.
 ```
 
 ---
@@ -123,19 +127,20 @@ corridor of a modest nursing home, linoleum floor, pale walls with handrails, a 
 ## ФЛЕШБЭК И ЭПИЛОГ
 
 ### 16. Кухня 1990-х (флешбэк, 5-я серия)
+Здесь простая советская кухня уместна: это 90-е, детство Дәурена.
 ```
 Soviet-era Kazakh kitchen in the 1990s, oilcloth on the table, enamel teapot, a white tea bowl with a blue Kazakh ornament, old radio on the windowsill, warm golden light, faded vintage film colors, film grain, no people, photorealistic cinematic film still, 35mm lens. Vertical 9:16 frame.
 ```
 
 ### 17. Дом Әлішера через 30 лет (эпилог)
 ```
-modern but cozy Kazakh family dining room, wooden table with a white tablecloth, a teapot and tea bowls, large window with soft daylight, simple contemporary interior with a few traditional Kazakh ornaments, no people, photorealistic cinematic film still, warm muted colors, 35mm lens. Vertical 9:16 frame.
+modern bright Kazakh family dining room in the future, wooden table with a white tablecloth, a teapot and tea bowls, large window with soft daylight, minimalist interior with a few traditional Kazakh ornaments, no people, photorealistic cinematic film still, warm muted colors, 35mm lens. Vertical 9:16 frame.
 ```
 
 ---
 
 ## Предметы (крупно)
-- **Синяя пиала** (целая и склеенная) — промпт в файле персонажей (уберите из него параметры `--ar`, `--v`).
+- **Синяя пиала** (целая и склеенная): одна старая пиала с синим казахским орнаментом и щербинкой. В обеспеченном доме она выделяется на фоне нового сервиза — поэтому она и «любимая».
 - **Жестяная коробка с пинетками и запиской:**
 ```
 an old tin tea box opened on a wooden chest of drawers, inside tiny hand-knitted white baby booties and a folded paper note with shaky handwriting, soft morning light, photorealistic, shallow depth of field. Vertical 9:16 frame.
@@ -144,4 +149,4 @@ an old tin tea box opened on a wooden chest of drawers, inside tiny hand-knitted
 ```
 a folded school notebook page with handwritten Cyrillic letters, the handwriting neat at the top and shaky toward the bottom, held in a man's hands, soft window light, photorealistic, shallow depth of field. Vertical 9:16 frame.
 ```
-*Длинный текст письма даже Nano Banana может исказить, крупный план текста лучше снять или нарисовать отдельно.*
+*Длинный текст письма нейросеть может исказить, крупный план лучше снять настоящим листом.*
