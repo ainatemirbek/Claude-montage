@@ -163,3 +163,21 @@ product photo of a single white porcelain Kazakh tea bowl (kese) with a hand-pai
 - **Кадр слишком тёмный в доме престарелых:** `cold overcast daylight` вместо ночного света.
 - Слова на вывеске («ҚАРТТАР ҮЙІ») Midjourney пишет с ошибками. Добавьте текст потом в монтаже.
 - Для оживления кадров в видео (Kling, Runway, Veo) лучше подходят портреты `--ar 9:16`, где лицо занимает не меньше трети кадра.
+
+---
+
+## Обновление: Ләззат для обеспеченной семьи (Nano Banana)
+
+Лицо берём с утверждённой картинки (кардиган, руки скрещены). Прикрепите её и, если готова, новую кухню.
+
+**Основной образ (дома):**
+```
+Keep exactly the same woman from the attached image: same face, same slightly plump figure, same stern displeased expression, same hairstyle. Change only her clothes and surroundings. She is the wife of a successful businessman: well-groomed, wearing a stylish soft knit home suit in muted beige or dusty rose, small gold earrings, a thin gold bracelet, neat manicure, hair in a tidy low bun. Arms crossed. Background: a spacious modern kitchen-dining room in a well-off Kazakh apartment, soft winter daylight. Photorealistic cinematic film still, natural skin texture, warm muted colors. Vertical 9:16 frame.
+```
+
+**Если прикрепили новую кухню:** допишите `Place her in the kitchen from the second attached image.`
+
+**Вечерний образ (4–5 серии):**
+```
+Keep exactly the same woman from the attached image: same face, figure and hairstyle. She wears a long cream cardigan over a soft gray home dress, small gold earrings, standing in the hallway of a modern apartment in the evening, tired and worried expression. Photorealistic cinematic film still, warm muted colors. Vertical 9:16 frame.
+```
