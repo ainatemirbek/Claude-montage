@@ -1,5 +1,7 @@
 # «СЫНҒАН КЕСЕ» — промпты для Midjourney (персонажи) · реалистичный стиль
 
+Обновлено под финальную версию сценария: эмоции подобраны под конкретные сцены, жена взрослого Әлішера убрана (в эпилоге её больше нет).
+
 Стиль: кинематографичный реализм, как кадр из казахстанского драматического фильма.
 Живая кожа, морщины, слёзы, микромимика. Мягкий естественный свет.
 Промпты на английском: Midjourney понимает его лучше всего.
@@ -45,7 +47,7 @@ character reference sheet of the same 72-year-old Kazakh grandmother, small and 
 
 **Лист эмоций**
 ```
-facial expression reference sheet of the same 72-year-old Kazakh grandmother in a white headscarf, 6 close-up portraits in a grid: gentle loving smile, guilty apologetic look with lowered eyes, holding back tears with trembling chin, hopeful waiting looking out of a window, heartbroken quiet realization, peaceful tired smile, neutral gray background, photorealistic, natural skin texture with wrinkles, realistic subtle emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
+facial expression reference sheet of the same 72-year-old Kazakh grandmother in a white headscarf, 6 close-up portraits in a grid: gentle loving smile, guilty apologetic look with lowered eyes, quiet realization reading a sign, hopeful waiting looking out of a window in a coat, heartbroken watching a car leave, tender smile looking at her son in a mirror, neutral gray background, photorealistic, natural skin texture with wrinkles, realistic subtle emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
 ```
 
 **Руки (крупный план для сцен с пиалой)**
@@ -69,7 +71,7 @@ character reference sheet of the same 33-year-old Kazakh woman with a messy blac
 
 **Лист эмоций**
 ```
-facial expression reference sheet of the same 33-year-old Kazakh woman with a messy black bun, 6 close-up portraits in a grid: irritated eye roll, shouting in anger with tears in her eyes, exhausted crying, pale and nauseous covering her mouth with her hand, cold indifferent stare, shocked guilty tears, neutral gray background, photorealistic, natural skin texture, realistic emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
+facial expression reference sheet of the same 33-year-old Kazakh woman with a messy black bun, 6 close-up portraits in a grid: sharp irritated outburst, exhausted waiting for an answer, scared protective mother, pale and nauseous covering her mouth with her hand, guilty confession with lowered eyes, quiet tears holding knitted baby booties, neutral gray background, photorealistic, natural skin texture, realistic emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
 ```
 
 ---
@@ -88,7 +90,7 @@ character reference sheet of the same 37-year-old Kazakh man with short black ha
 
 **Лист эмоций**
 ```
-facial expression reference sheet of the same 37-year-old Kazakh man with short black hair and stubble, 6 close-up portraits in a grid: tired forced smile, guilty look avoiding eye contact, frustrated arguing, frozen in shock, desperate panic, sobbing with tears running down his face, neutral gray background, photorealistic, natural skin texture, realistic emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
+facial expression reference sheet of the same 37-year-old Kazakh man with short black hair and stubble, 6 close-up portraits in a grid: tired forced smile, guilty look avoiding eye contact in a mirror, frustrated arguing, frozen speechless after his son's question, hesitating in a car hand on the door handle, numb grief standing in a doorway, neutral gray background, photorealistic, natural skin texture, realistic emotions, soft studio lighting, 85mm lens --ar 16:9 --v 7 --style raw
 ```
 
 ---
@@ -144,11 +146,6 @@ close-up portrait of a 67-year-old Kazakh man, the same face as the 37-year-old 
 close-up portrait of a 36-year-old Kazakh man, the boy Alisher grown up, calm serious face, the same big dark eyes, short black hair with a cowlick, neat short beard, dark green sweater, photorealistic cinematic film still, natural skin texture, soft natural window light, 85mm lens, shallow depth of field --ar 4:5 --v 7 --style raw
 ```
 *(добавьте `--oref` со ссылкой на портрет маленького Әлішера)*
-
-**Жена Әлішера, 33**
-```
-close-up portrait of a 33-year-old modern Kazakh woman, straight black shoulder-length hair, cream sweater, slightly impatient expression, photorealistic cinematic film still, natural skin texture, soft natural window light, 85mm lens, shallow depth of field --ar 4:5 --v 7 --style raw
-```
 
 ---
 
