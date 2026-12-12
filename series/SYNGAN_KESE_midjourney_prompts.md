@@ -197,3 +197,19 @@ Photorealistic portrait of a 34-year-old Kazakh woman, the wife of a wealthy bus
 ```
 Same woman, wearing a long camel-colored cashmere cardigan over a fitted black knit home dress, standing tall in the hallway of a luxurious modern apartment, holding a phone, cold indifferent expression. Photorealistic cinematic film still, warm muted colors. Vertical 9:16 frame.
 ```
+
+---
+
+## Обновление: Дәурен — деловой человек, мягкие черты, вечно спешит (Nano Banana, новое лицо)
+
+Старую картинку Дәурена НЕ прикрепляйте. Прикрепите портрет Зейнеп (сходство матери и сына) и Ләззат (чтобы смотрелись парой).
+
+**Основной портрет:**
+```
+Photorealistic portrait of a 38-year-old Kazakh man, a successful businessman. He is the son of the elderly woman in the first attached image: same warm brown eyes and the same soft round face shape. Soft, kind facial features, gentle eyes, slightly full cheeks, clean-shaven, short neat black hair. Well-groomed and well-dressed: a tailored navy blazer over a white shirt with the top button open, an expensive wristwatch. He looks rushed and distracted: holding a smartphone, glancing at the screen, slightly tense brows, no time to stop. Background: the hallway of a luxurious modern apartment, soft winter daylight. He should look like a natural husband for the woman in the second attached image, the same social level and style. Cinematic film still, natural skin texture, warm muted colors, 85mm lens, shallow depth of field. Vertical 9:16 frame.
+```
+
+**Вариант «вечно спешит» (в движении):**
+```
+Same man, putting on a dark wool coat on the way out of the apartment, phone pressed between his ear and shoulder, car keys in hand, glancing at his wristwatch, hurried and preoccupied expression. Photorealistic cinematic film still, warm muted colors. Vertical 9:16 frame.
+```
