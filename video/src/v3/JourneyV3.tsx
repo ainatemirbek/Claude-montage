@@ -355,7 +355,7 @@ const CTA: React.FC<{t: number}> = ({t}) => {
     transform: `translateY(${(1 - a) * 24}px) scale(${on ? 1.05 : 1})`, color: '#fff6e0', fontFamily: 'InterK', fontWeight: 600, fontSize: 40,
   });
   return (
-    <div style={{position: 'absolute', top: 660, left: 50, right: 50, display: 'flex', justifyContent: 'center', gap: 26}}>
+    <div style={{position: 'absolute', top: 1600, left: 50, right: 50, display: 'flex', justifyContent: 'center', gap: 26}}>
       <div style={pill(a1, on1)}>
         <svg width={30} height={36} viewBox="0 0 30 36"><path d="M4 2 H26 V34 L15 25 L4 34 Z" fill="none" stroke={GOLD} strokeWidth={3} strokeLinejoin="round" /></svg>Сақтап қой
       </div>
