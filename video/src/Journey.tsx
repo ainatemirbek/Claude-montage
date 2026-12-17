@@ -1,8 +1,8 @@
 import React from 'react';
-import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import tl from './timeline.json';
-import {Sky, ShootingStar, Dune, DuneSpec, duneH, Haze, Goal, Sand} from './Landscape';
+import {Sky, ShootingStar, Dune, DuneSpec, duneH, Haze, Goal, Sand, Crowd} from './Landscape';
 import {Traveler} from './Traveler';
 import {Sign} from './Sign';
 import {clamp, lerp, smooth} from './util';
@@ -21,6 +21,37 @@ const MID: DuneSpec = {base: 1105, speed: 0.15, amps: [[30, 1100, 1.1], [14, 520
 const NEAR: DuneSpec = {base: 1190, speed: 0.34, amps: [[34, 1300, 2.0], [16, 610, 0.9], [6, 300, 1.4]], top: '#3a2b6a', bottom: '#1f1740', rim: '#cbbcff', rimOpacity: 0.35};
 const GROUND: DuneSpec = {base: 1326, speed: 1, amps: [[9, 2600, 0.5], [4, 900, 1.2]], top: '#4c3a7c', bottom: '#1c1436', rim: '#ddd0ff', rimOpacity: 0.35};
 const FORE: DuneSpec = {base: 1660, speed: 1.7, amps: [[38, 700, 0.2], [16, 330, 1.9]], top: '#231a44', bottom: '#0c0922', rim: '#9a8ad8', rimOpacity: 0.22};
+
+type Cam = [number, number, number];
+const L = tl.lines;
+const stopT = L[5].start - 0.5;
+// shot list: [start, end, from, to, glide(eased move from previous shot instead of a cut)]
+const SHOTS: [number, number, Cam, Cam, boolean][] = [
+  [0, 2.3, [410, 842, 2.75], [410, 850, 2.45], false],
+  [2.3, L[1].start + 0.2, [410, 850, 2.45], [540, 985, 1.0], true],
+  [L[1].start + 0.2, L[2].start, [540, 985, 1.0], [505, 1000, 1.12], false],
+  [L[2].start, L[3].start, [440, 1040, 1.55], [455, 1030, 1.68], false],
+  [L[3].start, L[4].start, [570, 1000, 1.06], [545, 990, 1.0], false],
+  [L[4].start, stopT, [540, 930, 0.9], [540, 915, 0.84], false],
+  [stopT, L[6].start - 0.3, [520, 1030, 1.65], [515, 1020, 1.72], false],
+  [L[6].start - 0.3, L[8].start, [510, 960, 1.8], [505, 940, 1.9], false],
+  [L[8].start, L[9].start, [470, 1000, 1.25], [482, 990, 1.36], false],
+  [L[9].start, L[9].words[4].s, [430, 1050, 1.5], [445, 1045, 1.58], false],
+  [L[9].words[4].s, tl.finalAt, [445, 1045, 1.58], [560, 990, 1.0], true],
+  [tl.finalAt, tl.total + 1, [560, 990, 1.0], [640, 1010, 1.1], false],
+];
+const camAt = (t: number): Cam => {
+  const sh = SHOTS.find((x) => t >= x[0] && t < x[1]) ?? SHOTS[SHOTS.length - 1];
+  const u = clamp((t - sh[0]) / (sh[1] - sh[0]));
+  const e = sh[4] ? easeInOutCubic(u) : u;
+  return [lerp(sh[2][0], sh[3][0], e), lerp(sh[2][1], sh[3][1], e), lerp(sh[2][2], sh[3][2], e)];
+};
+const HB0 = L[5].start + 0.2, HBP = 60 / 62;
+const beatAt = (t: number) => {
+  if (t < HB0) return 0;
+  const k = (t - HB0) % HBP;
+  return Math.exp(-k * 9) + (k > 0.2 ? 0.7 * Math.exp(-(k - 0.2) * 9) : 0);
+};
 
 const at = (arr: number[], f: number) => arr[Math.max(0, Math.min(arr.length - 1, f))];
 const easeInOutCubic = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -41,12 +72,10 @@ export const Journey: React.FC = () => {
   const bloom = smooth(finalAt - 0.5, finalAt + 3, t);
   const prog = Math.pow(smooth(0, total, t), 1.6);
 
-  // camera: hook pull-back, slow drift, final push toward the goal
-  const hook = lerp(1.5, 1, easeInOutCubic(clamp(t / 3.6)));
-  const drift = 1 + 0.02 * (t / total);
-  const push = 1 + 0.05 * smooth(finalAt - 2, total, t);
-  const camY = 10 * Math.sin(t * 0.35);
-
+  const [cx, cy, cz] = camAt(t);
+  const hx = 4 * Math.sin(t * 0.7), hy = 3 * Math.sin(t * 0.53 + 1);
+  const crowdO = 1 - smooth(L[4].start, L[4].start + 2.5, t);
+  const heart = smooth(L[5].start + 0.1, L[7].start, t) * (1 - 0.35 * smooth(L[8].start, L[8].end, t)) + 0.4 * smooth(L[9].start, tl.finalAt, t);
   const groundY = duneH(GROUND, HERO_X + X);
   const gx = lerp(772, 690, prog);
   const gy = lerp(1050, 1066, prog);
@@ -55,25 +84,26 @@ export const Journey: React.FC = () => {
     <AbsoluteFill style={{backgroundColor: '#070720'}}>
       <Audio src={staticFile('soundtrack.wav')} />
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
-        <g transform={`translate(${gx} ${gy}) scale(${push}) translate(${-gx} ${-gy})`}>
-          <g transform={`translate(400 1330) scale(${hook * drift}) translate(-400 ${-1330 + camY})`}>
+        <g transform={`translate(${540 + hx} ${960 + hy}) scale(${cz}) translate(${-cx} ${-cy})`}>
+          <g>
             <Sky t={t} drift={X} glow={bloom} />
-            <ShootingStar t={t} />
+            <ShootingStar t={t - 2.2} />
             <Dune d={FAR} X={X} id="far" />
             <Goal x={gx} y={gy} k={0.12 + 0.55 * prog + 0.35 * bloom} t={t} />
             <Haze y={1075} h={120} color="#b08ad0" o={0.28} />
             <Dune d={MID} X={X} id="mid" />
             <Haze y={1140} h={120} color="#9c7ac8" o={0.18} />
             <Dune d={NEAR} X={X} id="near" />
+            <Crowd X={X} d={NEAR} o={crowdO} t={t} />
             <Haze y={1230} h={140} color="#8f6fc0" o={0.14} />
             <Dune d={GROUND} X={X} id="ground" />
             {tl.signs.map((sg) => {
               const sx = sg.wx - X;
               if (sx < -400 || sx > 1500) return null;
-              return <Sign key={sg.n} x={sx} y={duneH(GROUND, sx + X) + 6} n={sg.n} label={sg.label} t={t} lit={1} />;
+              return <g key={sg.n} opacity={smooth(150, 270, sx)}><Sign x={sx} y={duneH(GROUND, sx + X) + 6} n={sg.n} label={sg.label} t={t} lit={1} /></g>;
             })}
             <g transform={`translate(${HERO_X} ${groundY + 3}) scale(${HERO_SCALE})`}>
-              <Traveler phase={phase} s={s} posture={posture} lost={lost} warm={warm} t={t} />
+              <Traveler phase={phase} s={s} posture={posture} lost={lost} warm={warm} t={t} strings={tl.strings} heart={heart} beat={beatAt(t)} />
             </g>
             <Sand t={t} X={X} />
             <Dune d={FORE} X={X} id="fore" />
@@ -94,6 +124,8 @@ export const Journey: React.FC = () => {
         <rect width={1080} height={1920} fill="url(#bloom)" opacity={0.15 + 0.6 * bloom} />
         <rect width={1080} height={1920} fill="url(#vig)" />
       </svg>
+      <Img src={staticFile(`grain/g${frame % 6}.png`)} style={{position: 'absolute', width: 1080, height: 1920, opacity: 0.08, mixBlendMode: 'overlay'}} />
+      <HookText t={t} />
       <Title t={t} />
       <FinalCard t={t} />
       <CTA t={t} />
@@ -105,7 +137,7 @@ export const Journey: React.FC = () => {
 };
 
 const Title: React.FC<{t: number}> = ({t}) => {
-  const o = smooth(2.6, 3.6, t);
+  const o = smooth(4.4, 5.4, t);
   return (
     <div style={{position: 'absolute', top: 200, left: 90, right: 90, textAlign: 'center', opacity: o,
       fontFamily: 'InterK', fontWeight: 200, color: '#efe9ff', fontSize: 40, lineHeight: 1.35,
@@ -114,6 +146,37 @@ const Title: React.FC<{t: number}> = ({t}) => {
       <div>ӨЗІҢДІ ЖОҒАЛТЫП АЛМА</div>
       <div style={{margin: '18px auto 0', width: 120 * o, height: 1, background: 'linear-gradient(90deg, transparent, #ffd27a, transparent)'}} />
     </div>
+  );
+};
+
+const HookText: React.FC<{t: number}> = ({t}) => {
+  const w = L[0].words;
+  if (t > 4.9) return null;
+  const word = (i: number, txt: string, color: string) => {
+    const a = smooth(w[i].s - 0.08, w[i].s + 0.22, t);
+    return (
+      <span style={{display: 'inline-block', opacity: a, color, transform: `translateY(${(1 - a) * 14}px) scale(${1.12 - 0.12 * a})`,
+        textShadow: color === GOLD ? '0 0 30px rgba(255,190,80,0.7)' : '0 0 24px rgba(140,110,255,0.6)', margin: '0 12px'}}>{txt}</span>
+    );
+  };
+  const out1 = 1 - smooth(w[3].s - 0.35, w[3].s - 0.05, t);
+  const out2 = 1 - smooth(4.4, 4.9, t);
+  const base: React.CSSProperties = {position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', fontFamily: 'InterK', lineHeight: 1.15};
+  return (
+    <>
+      {out1 > 0 ? (
+        <div style={{...base, opacity: out1, fontWeight: 300, fontSize: 78, color: '#fff'}}>
+          <div>{word(0, 'Бәрінің', '#fff')}</div>
+          <div>{word(1, 'көңілінен', '#fff')}{word(2, 'шықтың.', '#fff')}</div>
+        </div>
+      ) : null}
+      {t > w[3].s - 0.1 ? (
+        <div style={{...base, opacity: out2, fontWeight: 300, fontSize: 82}}>
+          <div>{word(3, 'Ал', '#fff')}{word(4, 'өзің', '#fff')}</div>
+          <div style={{fontWeight: 600}}>{word(5, 'бақыттысың', GOLD)}{word(6, 'ба?', GOLD)}</div>
+        </div>
+      ) : null}
+    </>
   );
 };
 

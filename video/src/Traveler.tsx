@@ -45,7 +45,55 @@ const legPoints = (hipP: P2, p: number, s: number) => {
 
 export type TravelerProps = {
   phase: number; s: number; posture: number; lost: number; warm: number; t: number;
+  strings: {a: number; b: number}[]; heart: number; beat: number;
 };
+const armEnd = (sh: P2, a: number, e: number): P2 => add(add(sh, down(UPPER, a)), down(FORE + 10, a + e));
+const easeOut = (u: number) => 1 - Math.pow(1 - clamp(u), 3);
+
+const Strings: React.FC<{anchors: P2[]; strings: {a: number; b: number}[]; t: number}> = ({anchors, strings, t}) => (
+  <g>
+    {strings.map((st, j) => {
+      if (t < st.a) return null;
+      const P = anchors[j % anchors.length];
+      const top: P2 = [P[0] + [-60, 140, -170, 90, 40, -110, 200, -20][j % 8], -1750];
+      const sway = Math.sin(t * 1.3 + j * 1.7) * 18;
+      const appear = easeOut((t - st.a) / 0.6);
+      const col = '#ffe9b8';
+      if (t < st.b) {
+        const end: P2 = [lerp(top[0], P[0], appear), lerp(top[1], P[1], appear)];
+        const c: P2 = [(top[0] + end[0]) / 2 + sway, (top[1] + end[1]) / 2];
+        const d = `M${top} Q${c} ${end}`;
+        return (
+          <g key={j}>
+            <path d={d} stroke={col} strokeWidth={6} opacity={0.14} fill="none" />
+            <path d={d} stroke={col} strokeWidth={1.7} opacity={0.85} fill="none" />
+            {appear >= 1 ? <circle cx={P[0]} cy={P[1]} r={3.5} fill="#fff6dc" opacity={0.9} /> : null}
+          </g>
+        );
+      }
+      const u = (t - st.b) / 0.9;
+      if (u > 1.6) return null;
+      const B: P2 = [lerp(P[0], top[0], 0.18) + sway * 0.2, lerp(P[1], top[1], 0.18)];
+      const up: P2 = [lerp(B[0], top[0], easeOut(u)), lerp(B[1], top[1], easeOut(u))];
+      const dn: P2 = [lerp(B[0], P[0] - 26, easeOut(u * 1.3)), lerp(B[1], P[1] + 30, easeOut(u * 1.3))];
+      const o = clamp(1 - u);
+      const sparks = Array.from({length: 12}, (_, k) => {
+        const ang = (k / 12) * Math.PI * 2 + j;
+        const v = 90 + ((k * 37) % 60);
+        const tt = clamp(u, 0, 1.2);
+        return [B[0] + Math.cos(ang) * v * tt, B[1] + Math.sin(ang) * v * tt + 140 * tt * tt] as P2;
+      });
+      return (
+        <g key={j}>
+          <path d={`M${top} L${up}`} stroke={col} strokeWidth={1.6} opacity={o * 0.8} fill="none" />
+          <path d={`M${P} Q${(P[0] + dn[0]) / 2 - 10},${(P[1] + dn[1]) / 2 + 10} ${dn}`} stroke={col} strokeWidth={1.6} opacity={o * 0.8} fill="none" />
+          <circle cx={B[0]} cy={B[1]} r={18 * (1 - clamp(u * 2))} fill="#fff3c8" opacity={0.9 * (1 - clamp(u * 2))} />
+          {sparks.map((p, k) => <circle key={k} cx={p[0]} cy={p[1]} r={2.2} fill="#ffd98a" opacity={clamp(1 - u * 1.1)} />)}
+        </g>
+      );
+    })}
+  </g>
+);
 
 const Leg: React.FC<{L: ReturnType<typeof legPoints>; back: boolean}> = ({L, back}) => {
   const trouser = back ? '#15162a' : '#22253f';
@@ -82,7 +130,7 @@ const Arm: React.FC<{sh: P2; a: number; e: number; back: boolean; skin: string}>
   );
 };
 
-export const Traveler: React.FC<TravelerProps> = ({phase, s, posture, lost, warm, t}) => {
+export const Traveler: React.FC<TravelerProps> = ({phase, s, posture, lost, warm, t, strings, heart, beat}) => {
   const u = posture;
   // gait
   const pF = phase % 1;
@@ -151,6 +199,12 @@ export const Traveler: React.FC<TravelerProps> = ({phase, s, posture, lost, warm
     braid.push([nape[0] - 6 - 10 * k + Math.sin(t * 3 - k * 2) * 3 * k - 6 * k * u, nape[1] + i * 15]);
   }
 
+  const headTop: P2 = add(neck, [66 * Math.sin(deg(hRot)), -66 * Math.cos(deg(hRot))]);
+  const anchors: P2[] = [
+    armEnd(shF, armF, elbowF), armEnd(shB, armB, elbowB), headTop, add(sh, [4, 2]),
+    kF.knee, T(-24, -TORSO * 0.6), kB.knee, add(neck, [10, 0]),
+  ];
+  const chest = T(16, -TORSO * 0.68);
   const skin = warm > 0.05 ? mix('#b98a72', '#e0a77c', warm) : '#b98a72';
   const desat = 1 - lost * 0.85;
 
@@ -165,6 +219,11 @@ export const Traveler: React.FC<TravelerProps> = ({phase, s, posture, lost, warm
           <stop offset="0.6" stopColor="#2f3d72" />
           <stop offset="1" stopColor={mix('#5a6fb0', '#c49a6a', warm)} />
         </linearGradient>
+        <radialGradient id="heartG">
+          <stop offset="0" stopColor="#fff1c4" stopOpacity="0.95" />
+          <stop offset="0.25" stopColor="#ffc35e" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ff8a3c" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="scarfG" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#8f5a1e" />
           <stop offset="1" stopColor="#e3ad4a" />
@@ -205,6 +264,14 @@ export const Traveler: React.FC<TravelerProps> = ({phase, s, posture, lost, warm
           fill="#d49a3c" stroke="#a8722a" strokeWidth={2} />
         <Arm sh={shF} a={armF} e={elbowF} back={false} skin={skin} />
       </g>
+      {heart > 0.01 ? (
+        <g>
+          <circle cx={chest[0]} cy={chest[1]} r={(90 + 80 * beat) * (0.6 + 0.6 * heart)} fill="url(#heartG)" opacity={Math.min(1, heart * (0.75 + 0.5 * beat))} />
+          <circle cx={chest[0]} cy={chest[1]} r={30 + 150 * (1 - Math.min(1, beat))} fill="none" stroke="#ffd27a" strokeWidth={2.5} opacity={heart * Math.min(1, beat) * 0.8} />
+          <circle cx={chest[0]} cy={chest[1]} r={5 + 4 * beat * heart} fill="#fff4d6" opacity={heart} />
+        </g>
+      ) : null}
+      <Strings anchors={anchors} strings={strings} t={t} />
     </g>
   );
 };

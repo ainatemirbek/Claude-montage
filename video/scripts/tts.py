@@ -16,7 +16,7 @@ LINES = [
 ]
 VOICE = sys.argv[1] if len(sys.argv)>1 else "kk-KZ-AigulNeural"
 async def gen(i, text):
-    c = edge_tts.Communicate(text, VOICE, rate="-10%", boundary="WordBoundary")
+    c = edge_tts.Communicate(text, VOICE, rate="-4%", boundary="WordBoundary")
     words = []
     with open(f"public/vo_{i}.mp3", "wb") as f:
         async for ch in c.stream():

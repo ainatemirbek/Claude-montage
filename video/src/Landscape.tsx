@@ -7,10 +7,10 @@ const W = 1080;
 type Star = {x: number; y: number; r: number; a: number; w: number; p: number};
 const rnd = mulberry(1337);
 const STARS: Star[] = [];
-for (let i = 0; i < 320; i++) {
+for (let i = 0; i < 420; i++) {
   STARS.push({
-    x: rnd() * 1300 - 110,
-    y: rnd() * 1080,
+    x: rnd() * 1700 - 310,
+    y: rnd() * 1380 - 300,
     r: rnd() < 0.08 ? 1.6 + rnd() * 1.4 : 0.6 + rnd() * 1.0,
     a: 0.35 + rnd() * 0.65,
     w: 0.6 + rnd() * 2.2,
@@ -65,7 +65,7 @@ export const Sky: React.FC<{t: number; drift: number; glow: number}> = ({t, drif
           <stop offset="1" stopColor="#d4cbb3" />
         </radialGradient>
       </defs>
-      <rect x={-200} y={-200} width={W + 400} height={2400} fill="url(#sky)" />
+      <rect x={-500} y={-700} width={W + 1000} height={3200} fill="url(#sky)" />
       {/* Milky Way */}
       <g transform={`translate(${-drift * 0.02} 0)`} opacity={0.9}>
         <g transform="rotate(-37 540 560)">
@@ -153,7 +153,7 @@ export const duneH = (d: DuneSpec, xw: number) => {
 export const Dune: React.FC<{d: DuneSpec; X: number; id: string}> = ({d, X, id}) => {
   const off = X * d.speed;
   const pts: string[] = [];
-  for (let x = -40; x <= W + 40; x += 8) pts.push(`${x},${duneH(d, x + off).toFixed(1)}`);
+  for (let x = -360; x <= W + 360; x += 8) pts.push(`${x},${duneH(d, x + off).toFixed(1)}`);
   const top = pts.join(' L');
   return (
     <g>
@@ -164,7 +164,7 @@ export const Dune: React.FC<{d: DuneSpec; X: number; id: string}> = ({d, X, id})
           <stop offset="1" stopColor={d.bottom} />
         </linearGradient>
       </defs>
-      <path d={`M-40,2100 L${top} L${W + 40},2100 Z`} fill={`url(#dg-${id})`} />
+      <path d={`M-360,2400 L${top} L${W + 360},2400 Z`} fill={`url(#dg-${id})`} />
       <path d={`M${top}`} fill="none" stroke={d.rim} strokeOpacity={d.rimOpacity} strokeWidth={2} />
     </g>
   );
@@ -179,7 +179,7 @@ export const Haze: React.FC<{y: number; h: number; color: string; o: number}> = 
         <stop offset="1" stopColor={color} stopOpacity="0" />
       </linearGradient>
     </defs>
-    <rect x={-100} y={y - h / 2} width={W + 200} height={h} fill={`url(#hz${y})`} />
+    <rect x={-400} y={y - h / 2} width={W + 800} height={h} fill={`url(#hz${y})`} />
   </g>
 );
 
@@ -224,3 +224,31 @@ export const Sand: React.FC<{t: number; X: number}> = ({t, X}) => (
     })}
   </g>
 );
+
+// ---------- the crowd: dark silhouettes of "the others" watching from the dunes ----------
+const rc = mulberry(4242);
+const CROWD = Array.from({length: 26}, (_, i) => ({
+  wx: 700 + i * 170 + rc() * 90, h: 62 + rc() * 40, lean: (rc() - 0.5) * 6, w: 0.85 + rc() * 0.3, eye: rc() < 0.6,
+}));
+export const Crowd: React.FC<{X: number; d: DuneSpec; o: number; t: number}> = ({X, d, o, t}) => {
+  if (o <= 0.001) return null;
+  const off = X * d.speed;
+  return (
+    <g opacity={o}>
+      {CROWD.map((c, i) => {
+        const sx = c.wx - off;
+        if (sx < -400 || sx > 1480) return null;
+        const gy = duneH(d, sx + off) + 4;
+        const h = c.h, w = h * 0.3 * c.w;
+        return (
+          <g key={i} transform={`translate(${sx} ${gy}) rotate(${c.lean})`}>
+            <path d={`M${-w / 2},0 L${-w * 0.42},${-h * 0.62} Q0,${-h * 0.74} ${w * 0.42},${-h * 0.62} L${w / 2},0 Z`} fill="#120c28" />
+            <circle cx={0} cy={-h * 0.78} r={h * 0.11} fill="#120c28" />
+            {c.eye ? <circle cx={-h * 0.04} cy={-h * 0.79} r={1.6} fill="#ffd9a0" opacity={0.55 + 0.35 * Math.sin(t * 2 + i)} /> : null}
+            <path d={`M${w * 0.42},${-h * 0.62} L${w / 2},0`} stroke="#8b78d0" strokeOpacity={0.35} strokeWidth={1.2} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
